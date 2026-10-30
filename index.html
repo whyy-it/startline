@@ -1,0 +1,1805 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060b16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Startline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060b16;--bg2:#0c1424;--bg3:#142138;--rule:#1f2f4d;--rule2:#334973;--text:#eef2fb;--muted:#93a4c6;--dim:#5a6c92;--accent:#ffb52e;--accent-ink:#1c1200;--up:#3bd97b;--down:#ff5f5f;--warn:#ffb52e}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Hanken Grotesk',system-ui,sans-serif;font-size:15px;line-height:1.35;-webkit-text-size-adjust:100%}
+body{background-image:linear-gradient(115deg,#0a1226 0%,#060b16 55%)}
+a{color:var(--accent)}
+header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+h1{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:42px;line-height:.95;margin:0;letter-spacing:.05em;text-transform:uppercase}
+.sub{margin:6px 0 0;color:var(--muted);font-size:13px;max-width:70ch}
+.sub.err{color:var(--down)}
+.hdr{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+button{font:600 15px 'Rajdhani',sans-serif;text-transform:uppercase;letter-spacing:.05em;background:var(--bg3);color:var(--text);border:1px solid var(--rule2);border-radius:4px;padding:8px 12px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--muted)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.icon{padding:8px 11px;font-size:18px;line-height:1}
+button.small{min-height:32px;padding:4px 10px;font-size:13px;font-weight:500}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tabs{display:flex;gap:2px;padding:0 8px;border-bottom:1px solid var(--rule);overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tab{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:19px;letter-spacing:.06em;padding:10px 10px 6px;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;border-radius:0;cursor:pointer;white-space:nowrap;min-height:0}
+.tab:hover{border-color:transparent}
+.tab.active{color:var(--text);border-bottom-color:var(--accent);text-shadow:0 0 16px rgba(255,181,46,.45)}
+.tab.right{margin-left:auto}
+main{padding:12px 12px calc(40px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+main.wide{max-width:1560px}
+h2{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:24px;letter-spacing:.04em;margin:22px 0 6px;line-height:1;text-transform:uppercase}
+h3{font-size:14px;font-weight:600;margin:18px 0 6px}
+p{margin:6px 0}
+.muted{color:var(--muted)} .dim{color:var(--dim)} .up{color:var(--up)} .down{color:var(--down)} .warn{color:var(--warn)}
+
+/* ---- matchup cards (Week tab and the top of each league tab) */
+.cards{display:grid;gap:12px}
+#main:not(.wide) .cards{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 12px;scrollbar-width:none}
+#main:not(.wide) .cards::-webkit-scrollbar{display:none}
+#main:not(.wide) .cards>.card{flex:0 0 100%;scroll-snap-align:center;min-width:0}
+.card{background:var(--bg2);background-image:linear-gradient(180deg,#0f1830,#0b1222);border:1px solid var(--rule);border-top:3px solid var(--acc,var(--rule));border-radius:6px;padding:12px 14px 10px}
+.card > .head{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.card h2{margin:0}
+.plat{color:var(--acc,var(--dim));font-size:12px;font-weight:600}
+.pill{margin-left:auto;font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 14px;border-radius:0;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);background:var(--bg3);color:var(--muted);white-space:nowrap}
+.pill.live{background:rgba(255,181,46,.18);color:var(--accent)}
+.pill.final{background:rgba(59,217,123,.14);color:var(--up)}
+.pill.err{background:rgba(255,95,95,.16);color:var(--down)}
+.pill.live::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px;animation:blip 1.6s ease-in-out infinite}
+@keyframes blip{0%,100%{opacity:.3}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.pill.live::before{animation:none}}
+.side{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;padding:6px 0}
+.side + .side{border-top:1px solid var(--rule)}
+.side .who{min-width:0}
+.side .nm{font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side .meta{color:var(--muted);font-size:12px}
+.side .left{color:var(--muted);font-size:12px;text-align:right;white-space:nowrap}
+.side .left b{color:var(--text);font-weight:600}
+.side .left.done{color:var(--dim)}
+.score{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:44px;line-height:.95;min-width:78px;text-align:right;font-variant-numeric:tabular-nums}
+.side.ahead .score{color:var(--text)} .side.behind .score{color:var(--muted)}
+.side.won .score{color:var(--up)} .side.lost .score{color:var(--down)}
+.proj{color:var(--dim);font-size:11px;text-align:right;font-family:'JetBrains Mono',monospace}
+.cbs .side .proj{color:var(--text);font-size:13px;font-weight:600}
+details{margin-top:6px}
+summary{cursor:pointer;color:var(--muted);font-size:13px;padding:6px 0;list-style:none;display:flex;gap:6px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::before{content:'▸';font-size:11px}
+details[open] summary::before{content:'▾'}
+.card details table{border-collapse:collapse;width:100%;font-size:13px}
+.card details td{padding:5px 4px;border-top:1px solid var(--rule);vertical-align:top}
+.card details td.slot{color:var(--dim);font-family:'JetBrains Mono',monospace;font-size:11px;width:34px;padding-top:7px}
+.card details td.pl{min-width:0}
+.card details td.pl .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw}
+.card details td.pl .g{color:var(--dim);font-size:11px;white-space:nowrap}
+.card details td.pl .g.live{color:var(--accent)}
+.card details td.pts{font-family:'JetBrains Mono',monospace;text-align:right;white-space:nowrap;width:44px;padding-top:7px}
+.card details td.pts.zero{color:var(--dim)}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:start;padding:2px 0 0}
+.vs .tm{min-width:0;display:flex;align-items:center;gap:8px}
+.vs .tm.op{text-align:right;flex-direction:row-reverse}
+.vs .tmt{min-width:0}
+.tav{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:0 0 34px;background:var(--bg3);border:1px solid var(--rule2)}
+.wpbar{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;margin:7px 0 1px}
+.wpbar i{display:block;height:100%;min-width:2%;max-width:98%;background:linear-gradient(90deg,var(--accent),#ffd47a);border-radius:2px;transition:width .6s ease}
+@media (prefers-reduced-motion:reduce){.wpbar i{transition:none}}
+/* phone: this block sits ABOVE the base .vs rules in the sheet, so every selector here
+   must out-rank them — .vs .tm .nm beats .vs .nm, .vs .sc beats .sc */
+@media (max-width:699px){
+  .vs{gap:8px}
+  .vs .sc{font-size:32px}
+  .vs .tm{flex-direction:column;align-items:flex-start;gap:3px}
+  .vs .tm.op{flex-direction:column;align-items:flex-end}
+  .vs .tmt{width:100%}
+  .vs .tm .nm{font-size:13px;line-height:1.15;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .vs .tm .meta{font-size:11px}
+  .card .duel .pw{gap:6px}
+  .card .duel .hs{width:24px;height:24px;flex:0 0 24px}
+}
+.vs .nm{font-weight:600;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vs .meta{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vs .mid{display:flex;flex-direction:column;align-items:center;gap:1px}
+.vs .bigs{display:flex;align-items:baseline;gap:7px;justify-content:center}
+.vs .now{color:var(--muted);font-size:11px;font-family:'JetBrains Mono',monospace;text-align:center}
+.sc{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:41px;line-height:.95;font-variant-numeric:tabular-nums}
+.sc.ahead{color:var(--text)} .sc.behind{color:var(--muted)} .sc.won{color:var(--up)} .sc.lost{color:var(--down)}
+.vs .dash{color:var(--dim);font-size:18px}
+.subvs{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px;font-family:'JetBrains Mono',monospace;margin-top:2px}
+.card .duel{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px;table-layout:fixed}
+.card .duel td{padding:5px 2px;border-top:1px solid var(--rule);vertical-align:top}
+.card .duel td.slot{color:var(--dim);font-family:'JetBrains Mono',monospace;font-size:10px;width:44px;text-align:center;padding-top:8px}
+.card .duel td.pts{font-family:'JetBrains Mono',monospace;text-align:right;white-space:nowrap;width:44px;padding-top:7px}
+.card .duel td.pts.op{text-align:left}
+.card .duel td.pts.zero{color:var(--dim)}
+.card .duel td.pts.pp{color:var(--muted);font-style:italic}
+.card .duel td.pts.lv{color:var(--accent)}
+.card .duel td.pl{min-width:0}
+.card .duel td.pl .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:29vw}
+.card .duel td.pl .g{color:var(--dim);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:29vw}
+.card .duel td.pl .g.live{color:var(--accent)}
+.card .duel td.pl.wait .n{color:var(--muted)}
+.card .duel .pw{display:flex;align-items:center;gap:8px;min-width:0}
+.card .duel td.pl.op .pw{flex-direction:row-reverse}
+.card .duel .pt{min-width:0}
+.card .duel .hs{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:0 0 28px;background:var(--bg3);border:1px solid var(--rule);display:inline-block}
+.card .duel .hs.lg{object-fit:contain;padding:3px}
+.card .duel td.pl.wait .hs{opacity:.55}
+.card .duel td.pl.op{text-align:right}
+@media (min-width:700px){ .sc{font-size:46px} .card .duel td.pl .n,.card .duel td.pl .g{max-width:none} }
+.cbs .side input{font:inherit;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:44px;line-height:.95;width:96px;text-align:right;background:var(--bg3);border:1px solid var(--rule2);border-radius:8px;color:var(--text);padding:2px 8px}
+.cbs .side input::placeholder{color:var(--rule2)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--muted)}
+.row a{color:var(--accent);text-decoration:none;font-weight:600}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.note{color:var(--muted);font-size:13px;margin:4px 0}
+.note.err{color:var(--down)}
+
+/* ---- start/sit tables (league tabs and Board) */
+.lede{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;margin:10px 0 12px}
+.lede .swaps{margin:6px 0 0;padding-left:18px}
+.lede .swaps li{margin:2px 0}
+.tbl{overflow-x:auto;border:1px solid var(--rule);border-radius:10px;background:var(--bg2)}
+.tbl table{border-collapse:collapse;width:100%;font-size:13px}
+.tbl th{font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);white-space:nowrap;background:var(--bg2);position:sticky;top:0;z-index:1}
+.tbl th.sortable{cursor:pointer} .tbl th.sortable:hover{color:var(--text)} .tbl th.sorted{color:var(--text)}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--rule);white-space:nowrap;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.num,.tbl th.num{text-align:right;font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.tbl td.slot{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:17px;letter-spacing:.05em;color:var(--muted);width:60px}
+.tbl td.proj{font-weight:600;color:var(--text);font-family:'JetBrains Mono',monospace;text-align:right}
+.tbl td.name{font-weight:500;white-space:normal}
+.tbl tr.close td{background:rgba(255,181,46,.07)}
+.tbl tr.zero td{color:var(--dim)}
+.tbl tr.zero td.name{color:var(--muted)}
+.tbl tr.grp td{border-top:2px solid var(--rule2)}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;border-radius:2px;background:var(--bg3);color:var(--muted);margin-left:6px;vertical-align:1px}
+.tag.pos{background:transparent;border:1px solid var(--rule2);margin-left:0}
+.tag.inj{background:rgba(255,95,95,.18);color:var(--down)}
+.tag.warn{background:rgba(255,181,46,.15);color:var(--warn)}
+.tag.on{background:rgba(255,181,46,.2);color:var(--accent)}
+.gap{color:var(--muted)}
+.gap.close{color:var(--accent);font-weight:600}
+.games{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.game{border:1px solid var(--rule);border-radius:8px;padding:6px 10px;background:var(--bg2);font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.5}
+.game b{font-family:'Hanken Grotesk',sans-serif;font-weight:600}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.filters label{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.empty{border:1px dashed var(--rule2);border-radius:10px;padding:22px;color:var(--muted);max-width:70ch;margin-top:12px}
+.empty ol{padding-left:20px} .empty li{margin:4px 0}
+.foot{color:var(--muted);font-size:12px;margin-top:12px;max-width:90ch}
+
+/* ---- settings */
+input[type=text],input[type=url],input[type=number],input[type=password],select,textarea{font:inherit;width:100%;background:var(--bg2);color:var(--text);border:1px solid var(--rule2);border-radius:8px;padding:9px 10px}
+select{width:auto}
+textarea{min-height:100px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.5;resize:vertical}
+textarea.json{min-height:320px}
+.field{margin:12px 0}
+.field label{display:block;font-weight:600;margin-bottom:4px}
+.field .help{color:var(--muted);font-size:12px;margin:3px 0 0}
+.help{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.panel{border:1px solid var(--rule);border-radius:10px;padding:12px 14px;background:var(--bg2)}
+.panel h3{margin-top:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--rule2);padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+@media (min-width:700px){ h1{font-size:46px} .score{font-size:48px} header.top{padding-left:20px;padding-right:20px} main{padding-left:20px;padding-right:20px} .tabs{padding:0 14px} }
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>Startline</h1><p class="sub" id="status">Loading…</p></div>
+  <div class="hdr">
+    <button class="icon" id="prev" title="Previous week">‹</button>
+    <button id="wk" title="Back to the current week">Week</button>
+    <button class="icon" id="next" title="Next week">›</button>
+    <button class="primary" id="btnPull" title="Costs Odds API credits">Pull lines</button>
+    <button id="btnScores" title="Free">Refresh scores</button>
+  </div>
+</header>
+<nav class="tabs" id="tabs"></nav>
+<main id="main"></main>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   STARTLINE — one phone screen for the fantasy week.
+   Week tab: live matchups for every league (Sleeper, ESPN, CBS).
+   League tabs: the same matchup card plus start/sit from Vegas lines (The Odds API).
+   Board: every player with props, scored under every league's rules.
+   Vanilla JS, no build step. Secrets live in the Cloudflare Worker, never here.
+   ============================================================ */
+
+// The projection math and lineup optimizer, kept exactly as tested (test_engine.js, check_live.js).
+const E = (function(){
+/*ENGINE-START*/
+const TEAMS = [['Arizona Cardinals','ARI','cardinals'],['Atlanta Falcons','ATL','falcons'],['Baltimore Ravens','BAL','ravens'],['Buffalo Bills','BUF','bills'],['Carolina Panthers','CAR','panthers'],['Chicago Bears','CHI','bears'],['Cincinnati Bengals','CIN','bengals'],['Cleveland Browns','CLE','browns'],['Dallas Cowboys','DAL','cowboys'],['Denver Broncos','DEN','broncos'],['Detroit Lions','DET','lions'],['Green Bay Packers','GB','packers'],['Houston Texans','HOU','texans'],['Indianapolis Colts','IND','colts'],['Jacksonville Jaguars','JAX','jaguars'],['Kansas City Chiefs','KC','chiefs'],['Las Vegas Raiders','LV','raiders'],['Los Angeles Chargers','LAC','chargers'],['Los Angeles Rams','LAR','rams'],['Miami Dolphins','MIA','dolphins'],['Minnesota Vikings','MIN','vikings'],['New England Patriots','NE','patriots'],['New Orleans Saints','NO','saints'],['New York Giants','NYG','giants'],['New York Jets','NYJ','jets'],['Philadelphia Eagles','PHI','eagles'],['Pittsburgh Steelers','PIT','steelers'],['San Francisco 49ers','SF','49ers'],['Seattle Seahawks','SEA','seahawks'],['Tampa Bay Buccaneers','TB','buccaneers'],['Tennessee Titans','TEN','titans'],['Washington Commanders','WAS','commanders']];
+const FULL_TO_ABBR = {}, NICK_TO_ABBR = {jags:'JAX', pats:'NE', niners:'SF', bucs:'TB'};
+const ABBR_ALIASES = {WSH:'WAS', JAC:'JAX', LVR:'LV', GNB:'GB', KAN:'KC', NWE:'NE', NOR:'NO', SFO:'SF', TAM:'TB', OAK:'LV', SD:'LAC', SDG:'LAC', STL:'LAR', LA:'LAR', ARZ:'ARI', BLT:'BAL', CLV:'CLE', HST:'HOU'};
+TEAMS.forEach(([full,ab,nick]) => { FULL_TO_ABBR[full] = ab; NICK_TO_ABBR[nick] = ab; });
+function teamAbbr(s){
+  if(!s) return null; const t = String(s).trim();
+  if(FULL_TO_ABBR[t]) return FULL_TO_ABBR[t];
+  const up = t.toUpperCase(); if(ABBR_ALIASES[up]) return ABBR_ALIASES[up]; if(TEAMS.some(x => x[1] === up)) return up;
+  const low = t.toLowerCase(); for(const [nick, ab] of Object.entries(NICK_TO_ABBR)) if(low.includes(nick)) return ab;
+  return null;
+}
+
+const MARKET_KIND = {player_pass_yds:'pass_yds', player_pass_tds:'pass_tds', player_pass_interceptions:'ints', player_rush_yds:'rush_yds', player_receptions:'rec', player_reception_yds:'rec_yds', player_anytime_td:'atd', player_kicking_points:'kick'};
+// Normal-approximation spread of each stat around its posted line (used to turn Over/Under prices into an expectation).
+const SIGMA = {pass_yds:l => Math.max(20, 0.27*l), rush_yds:l => Math.max(12, 0.55*l), rec_yds:l => Math.max(12, 0.60*l), rec:l => Math.max(1.2, 0.40*l), kick:l => Math.max(2.5, 0.45*l)};
+// Mean sits a little above the median for right-skewed yardage stats.
+const SKEW = {pass_yds:1.00, rush_yds:1.03, rec_yds:1.04, rec:1.00, kick:1.00};
+const FUMBLES_LOST = {QB:0.10, RB:0.05, WR:0.02, TE:0.02};
+const OFF_TD_PER_POINT = 0.104;      // offensive TDs per implied team point (≈2.3 TDs at 22.5 pts)
+const ATD_DEVIG = [0.55, 0.92];      // bounds on the per-team scale applied to anytime-TD implied probabilities
+const SLOT_ORDER = ['QB','RB','WR','TE','FLEX','SFLEX','K','DST'];
+const SLOT_ELIG = {QB:['QB'], RB:['RB'], WR:['WR'], TE:['TE'], FLEX:['RB','WR','TE'], SFLEX:['QB','RB','WR','TE'], K:['K'], DST:['DST']};
+const INJ_SHORT = {Questionable:'Q', Doubtful:'D', Out:'OUT', IR:'IR', PUP:'PUP', Sus:'SUS', NA:'NA', COV:'COV', DNR:'DNR'};
+const INACTIVE = /^(Out|IR|PUP|Sus|NA|DNR)$/i;
+
+const clamp = (x,a,b) => Math.min(b, Math.max(a, x));
+const mean = a => a.length ? a.reduce((x,y) => x+y, 0)/a.length : null;
+function median(a){ const s=[...a].sort((x,y)=>x-y), n=s.length; if(!n) return null; return n%2 ? s[(n-1)/2] : (s[n/2-1]+s[n/2])/2; }
+function amToProb(p){ p = Number(p); if(!isFinite(p) || p === 0) return null; return p < 0 ? (-p)/((-p)+100) : 100/(p+100); }
+function normInv(p){
+  const a=[-3.969683028665376e+01,2.209460984245205e+02,-2.759285104469687e+02,1.383577518672690e+02,-3.066479806614716e+01,2.506628277459239e+00];
+  const b=[-5.447609879822406e+01,1.615858368580409e+02,-1.556989798598866e+02,6.680131188771972e+01,-1.328068155288572e+01];
+  const c=[-7.784894002430293e-03,-3.223964580411365e-01,-2.400758277161838e+00,-2.549732539343734e+00,4.374664141464968e+00,2.938163982698783e+00];
+  const d=[7.784695709041462e-03,3.224671290700398e-01,2.445134137142996e+00,3.754408661907416e+00];
+  const pl=0.02425, ph=1-pl; let q, r;
+  if(p < pl){ q=Math.sqrt(-2*Math.log(p)); return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
+  if(p <= ph){ q=p-0.5; r=q*q; return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1); }
+  q=Math.sqrt(-2*Math.log(1-p)); return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+}
+function poissonTail(l, k){ let term=Math.exp(-l), cdf=0; for(let i=0;i<k;i++){ if(i>0) term*=l/i; cdf+=term; } return 1-cdf; }  // P(X >= k)
+function solveLambda(k, p){ p=clamp(p, .005, .995); let lo=1e-4, hi=10; for(let i=0;i<60;i++){ const m=(lo+hi)/2; if(poissonTail(m,k) < p) lo=m; else hi=m; } return (lo+hi)/2; }
+function ouExpectation(kind, line, pOver){ const z = normInv(clamp(pOver, .02, .98)); return (line + z*SIGMA[kind](line)) * SKEW[kind]; }
+
+function normName(s){
+  return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.'’\-]/g,'')
+    .replace(/[^a-z0-9 ]/g,' ').replace(/\b(jr|sr|ii|iii|iv|v)\b/g,'').replace(/\s+/g,' ').trim();
+}
+
+// ---- NFL week window: Tuesday 06:00 ET through the following Tuesday 06:00 ET
+function nthSundayUTC(y, m, n){ const dow = new Date(Date.UTC(y, m, 1)).getUTCDay(); return 1 + ((7-dow)%7) + 7*(n-1); }
+function etOffsetMs(d){ const y=d.getUTCFullYear(); const s=Date.UTC(y,2,nthSundayUTC(y,2,2),7), e=Date.UTC(y,10,nthSundayUTC(y,10,1),6); return (d>=s && d<e) ? -4*3600e3 : -5*3600e3; }
+function weekWindow(now = new Date()){
+  const off = etOffsetMs(now), et = new Date(now.getTime()+off);
+  const back = (et.getUTCDay()-2+7)%7;
+  let tue = Date.UTC(et.getUTCFullYear(), et.getUTCMonth(), et.getUTCDate()-back, 6);
+  if(et.getTime() < tue) tue -= 7*86400e3;
+  const start = tue - off; return {start, end: start + 7*86400e3};
+}
+
+// ---- Game lines → implied team totals
+function parseGames(events, bookFilter){
+  const games = {};
+  for(const ev of events){
+    const H = FULL_TO_ABBR[ev.home_team] || ev.home_team, A = FULL_TO_ABBR[ev.away_team] || ev.away_team;
+    const spreads=[], totals=[], books=new Set();
+    for(const bk of ev.bookmakers||[]){
+      if(bookFilter.size && !bookFilter.has(bk.key)) continue;
+      for(const m of bk.markets||[]){
+        if(m.key==='spreads'){ const o=(m.outcomes||[]).find(x=>x.name===ev.home_team); if(o && o.point!=null){ spreads.push(Number(o.point)); books.add(bk.key);} }
+        else if(m.key==='totals'){ const o=(m.outcomes||[]).find(x=>x.name==='Over'); if(o && o.point!=null){ totals.push(Number(o.point)); books.add(bk.key);} }
+      }
+    }
+    const sp=median(spreads), tot=median(totals), implied={};
+    if(sp!=null && tot!=null){ implied[H]=(tot-sp)/2; implied[A]=(tot+sp)/2; }
+    games[ev.id] = {id:ev.id, commence:ev.commence_time, home:H, away:A, homeName:ev.home_team, awayName:ev.away_team, spreadHome:sp, total:tot, implied, books:books.size};
+  }
+  return games;
+}
+function buildTeamGame(games){
+  const tg = {};
+  for(const g of Object.values(games)){
+    tg[g.home] = {gameId:g.id, team:g.home, opp:g.away, home:true, implied:g.implied[g.home]??null, oppImplied:g.implied[g.away]??null, spread:g.spreadHome, total:g.total, commence:g.commence};
+    tg[g.away] = {gameId:g.id, team:g.away, opp:g.home, home:false, implied:g.implied[g.away]??null, oppImplied:g.implied[g.home]??null, spread:g.spreadHome!=null?-g.spreadHome:null, total:g.total, commence:g.commence};
+  }
+  return tg;
+}
+
+// ---- Player props → per-player market samples (one entry per book)
+function parseProps(evOdds, bookFilter, store){
+  for(const bk of evOdds.bookmakers||[]){
+    if(bookFilter.size && !bookFilter.has(bk.key)) continue;
+    for(const m of bk.markets||[]){
+      const kind = MARKET_KIND[m.key]; if(!kind) continue;
+      const byPlayer = {};
+      for(const o of m.outcomes||[]){ const pname=o.description||o.name; const side=o.description?o.name:'Yes'; (byPlayer[pname] ||= []).push({side, price:o.price, point:o.point}); }
+      for(const [pname, outs] of Object.entries(byPlayer)){
+        const nn = normName(pname); if(!nn) continue;
+        const rec = store[nn] ||= {name:pname, gameId:evOdds.id, markets:{}};
+        if(kind==='atd'){
+          const y=outs.find(o=>/^yes$/i.test(o.side)), n=outs.find(o=>/^no$/i.test(o.side)); if(!y) continue;
+          let p=amToProb(y.price); if(p==null) continue;
+          if(n){ const pn=amToProb(n.price); if(pn!=null) p = p/(p+pn); }
+          (rec.markets.atd ||= []).push({book:bk.key, p});
+        } else {
+          const ov=outs.find(o=>/^over$/i.test(o.side)), un=outs.find(o=>/^under$/i.test(o.side));
+          const line = ov?.point ?? un?.point; if(line==null) continue;
+          const po=ov?amToProb(ov.price):null, pu=un?amToProb(un.price):null; let pO=0.5;
+          if(po!=null && pu!=null) pO = po/(po+pu); else if(po!=null) pO = clamp(po-0.024, .05, .95); else if(pu!=null) pO = clamp(1-(pu-0.024), .05, .95);
+          (rec.markets[kind] ||= []).push({book:bk.key, line:Number(line), pOver:pO});
+        }
+      }
+    }
+  }
+}
+
+function inferPos(m){ if(m.pass_yds||m.pass_tds) return 'QB'; if(m.kick) return 'K'; if(m.rush_yds && !m.rec_yds) return 'RB'; if(m.rush_yds && m.rec_yds) return 'RB'; if(m.rec_yds||m.rec) return 'WR'; return '?'; }
+
+// ---- Props → stat projections (market-consensus, de-vigged, TD probabilities normalized to team implied totals)
+function buildProjections(store, games, teamGame, lookup){
+  const out = {};
+  for(const [nn, rec] of Object.entries(store)){
+    const g = games[rec.gameId]; const m = rec.markets; const info = lookup(nn, rec.name, g) || {};
+    let team = info.team && g && (info.team===g.home || info.team===g.away) ? info.team : null;
+    const ex = k => m[k] ? mean(m[k].map(b => ouExpectation(k, b.line, b.pOver))) : null;
+    const ln = k => m[k] ? median(m[k].map(b => b.line)) : null;
+    const st = {
+      passYds:ex('pass_yds'), rushYds:ex('rush_yds'), recYds:ex('rec_yds'), rec:ex('rec'), kick:ex('kick'),
+      passTd: m.pass_tds ? mean(m.pass_tds.map(b => solveLambda(Math.floor(b.line)+1, b.pOver))) : null,
+      ints:   m.ints     ? mean(m.ints.map(b => solveLambda(Math.floor(b.line)+1, b.pOver))) : null,
+      pAtdRaw: m.atd ? mean(m.atd.map(b => b.p)) : null, tdRaw:null, xTd:null, pAtd:null,
+      lines:{passYds:ln('pass_yds'), rushYds:ln('rush_yds'), recYds:ln('rec_yds'), rec:ln('rec'), kick:ln('kick'), passTd:ln('pass_tds')},
+    };
+    if(st.pAtdRaw!=null) st.tdRaw = -Math.log(1 - clamp(st.pAtdRaw, 0, .98));
+    const books = new Set(); for(const arr of Object.values(m)) for(const b of arr) books.add(b.book);
+    out[nn] = {key:nn, name:rec.name, pos: info.pos || inferPos(m), posGuess: !info.pos, team, teamSleeper: info.team||null, inj: info.inj||null, sleeperId: info.id||null, gameId: rec.gameId, stats:st, books:books.size, markets:Object.keys(m)};
+  }
+  // Anytime-TD de-vig: scale each team's summed Poisson means to its implied offensive TD count.
+  const sums = {};
+  for(const p of Object.values(out)){ if(p.stats.tdRaw==null || p.pos==='K') continue; const k = p.gameId+'|'+(p.team||'?'); sums[k]=(sums[k]||0)+p.stats.tdRaw; sums[p.gameId+'|*']=(sums[p.gameId+'|*']||0)+p.stats.tdRaw; }
+  for(const p of Object.values(out)){
+    if(p.stats.tdRaw==null) continue; const g = games[p.gameId]; let s = 0.85;
+    if(g && p.team && g.implied[p.team]!=null && sums[p.gameId+'|'+p.team]>0) s = clamp(g.implied[p.team]*OFF_TD_PER_POINT / sums[p.gameId+'|'+p.team], ATD_DEVIG[0], ATD_DEVIG[1]);
+    else if(g && g.total!=null && sums[p.gameId+'|*']>0) s = clamp(g.total*OFF_TD_PER_POINT / sums[p.gameId+'|*'], ATD_DEVIG[0], ATD_DEVIG[1]);
+    p.stats.xTd = p.stats.tdRaw*s; p.stats.pAtd = 1-Math.exp(-p.stats.xTd); p.stats.tdScale = s;
+  }
+  return out;
+}
+
+// ---- League scoring
+function dstPoints(mode, tg){
+  if(mode==='none' || !tg || tg.oppImplied==null) return null;
+  if(mode==='tdonly') return clamp(1.4 - 0.03*(tg.oppImplied-21), 0.4, 2.0);        // return/defensive TDs + safeties only
+  return clamp(6.5 - 0.6*(tg.oppImplied-22), -2, 18);                                // ESPN-style D/ST
+}
+function scorePlayer(p, league, teamGame){
+  const sc=league.scoring, st=p.stats, pos=p.pos, tg = p.team ? teamGame[p.team] : null;
+  if(pos==='DST') return dstPoints(sc.dst, tg);
+  if(p.inj && INACTIVE.test(p.inj)) return 0;
+  let pts=0, any=false;
+  if(st.passYds!=null){ pts += sc.passYd*st.passYds; any=true; }
+  if(st.passTd!=null){ pts += sc.passTd*st.passTd; any=true; }
+  if(st.ints!=null)   pts += sc.int*st.ints;
+  if(st.rushYds!=null){ pts += sc.rushYd*st.rushYds; any=true; }
+  if(st.recYds!=null){ pts += sc.recYd*st.recYds; any=true; }
+  if(st.rec!=null){ pts += sc.rec*st.rec; any=true; }
+  if(st.xTd!=null){ pts += ((pos==='WR'||pos==='TE') ? sc.recTd : sc.rushTd)*st.xTd; any=true; }
+  if(pos==='K'){ const k = st.kick!=null ? st.kick : (tg && tg.implied!=null ? 0.34*tg.implied : null); if(k!=null){ pts += (sc.kMult||1)*k; any=true; } }
+  if(any) pts += (sc.fumble||0)*(FUMBLES_LOST[pos]||0);
+  return any ? pts : null;
+}
+function coverageFlags(p){
+  const st=p.stats, f=[];
+  if(p.pos==='QB'){ if(st.passYds==null) f.push('no pass yds'); if(st.passTd==null) f.push('no pass TD'); }
+  else if(p.pos==='RB'){ if(st.rushYds==null) f.push('no rush yds'); if(st.rec==null && st.recYds==null) f.push('no rec line'); if(st.xTd==null) f.push('no TD line'); }
+  else if(p.pos==='WR'||p.pos==='TE'){ if(st.recYds==null) f.push('no rec yds'); else if(st.rec==null) f.push('no rec line'); if(st.xTd==null) f.push('no TD line'); }
+  else if(p.pos==='K'){ if(st.kick==null) f.push('K est. from team total'); }
+  return f;
+}
+
+// ---- Lineup optimizer: fixed slots first, then the more restrictive flex, then superflex.
+function optimizeLineup(players, slots){
+  const avail = players.filter(p => p.pts!=null).sort((a,b) => b.pts-a.pts);
+  const taken = new Set(), lineup = [];
+  for(const slot of SLOT_ORDER){
+    const n = slots[slot]||0;
+    for(let i=0;i<n;i++){ const p = avail.find(x => !taken.has(x.key) && SLOT_ELIG[slot].includes(x.pos)); lineup.push({slot, label: n>1 ? slot+(i+1) : slot, player:p||null}); if(p) taken.add(p.key); }
+  }
+  const bench = players.filter(p => !taken.has(p.key)).sort((a,b) => (b.pts??-1e9)-(a.pts??-1e9));
+  for(const b of bench){
+    b.gap=null; b.gapVs=null;
+    if(b.pts==null) continue;
+    const cands = lineup.filter(s => s.player && SLOT_ELIG[s.slot].includes(b.pos));
+    if(!cands.length) continue;
+    const low = cands.reduce((m,s) => s.player.pts < m.player.pts ? s : m);
+    b.gap = b.pts - low.player.pts; b.gapVs = low.player.name;
+  }
+  return {lineup, bench};
+}
+const DEFAULT_CONFIG = {
+  worker: '',
+  odds: { books:'', region:'us', markets:'player_pass_yds,player_pass_tds,player_pass_interceptions,player_rush_yds,player_receptions,player_reception_yds,player_anytime_td,player_kicking_points' },
+  sleeper: { username:'cannonwhit' },
+  aliases: { 'hollywood brown':'marquise brown' },
+  leagues: [
+    { id:'sjfl', name:'SJFL', short:'SJFL', platform:'cbs', leagueId:'', note:'TD-only on CBS: 4 per passing TD, 6 per other TD, K 3/1, DST scores only on TDs and safeties.',
+      scoring:{ passYd:0, passTd:4, int:0, rushYd:0, rushTd:6, recYd:0, recTd:6, rec:0, fumble:0, kMult:1.0, dst:'tdonly' },
+      lineup:{ QB:1, RB:2, WR:2, TE:1, FLEX:1, SFLEX:0, K:1, DST:1 },
+      roster:['Derrick Henry','Kyren Williams','Jalen Hurts','Justin Jefferson','Quinshon Judkins','Emeka Egbuka','Kyle Monangai','Mike Evans','Tony Pollard','Brock Purdy','Jayden Reed','Cameron Dicker','Brenton Strange','Xavier Worthy','Jalen Coker','Titans DST'],
+      myTeam:'Big Boys', url:'',
+      schedule:{1:'Cha-Ching',2:'Bolts',3:'Captain Chunk',4:'Mandlebusters',5:'Crash Dummies',6:'Cool Whit',7:'Turtles',8:'Stove Squared',9:'Butt Boys',10:'Cha-Ching',11:'Bolts'} },
+    { id:'espn', name:'ESPN half-PPR', short:'ESPN', platform:'espn', game:'ffl', season:2026, leagueId:'', myTeamId:null, note:'Half-PPR on ESPN with 2 FLEX. Standard ESPN K and D/ST scoring approximated.',
+      scoring:{ passYd:0.04, passTd:4, int:-2, rushYd:0.1, rushTd:6, recYd:0.1, recTd:6, rec:0.5, fumble:-2, kMult:1.08, dst:'espn' },
+      lineup:{ QB:1, RB:2, WR:2, TE:1, FLEX:2, SFLEX:0, K:1, DST:1 }, roster:[] },
+    { id:'dubs', name:'Stacking Dubs', short:'DUBS', platform:'sleeper', leagueId:'1362230787730079744', note:'Superflex full PPR on Sleeper. Roster and current starters sync from the Sleeper API.',
+      scoring:{ passYd:0.04, passTd:4, int:-1, rushYd:0.1, rushTd:6, recYd:0.1, recTd:6, rec:1, fumble:-2, kMult:1.05, dst:'none' },
+      lineup:{ QB:1, RB:2, WR:2, TE:1, FLEX:2, SFLEX:1, K:1, DST:0 }, roster:[] },
+  ],
+  refreshSeconds: 60,
+};
+function trimPlayers(raw){
+  const keep = {};
+  for(const [id,p] of Object.entries(raw)){
+    const pos = p.position; if(!['QB','RB','WR','TE','K','DEF'].includes(pos)) continue;
+    if(!p.team && p.status!=='Active') continue;
+    keep[id] = {n: pos==='DEF' ? `${p.first_name} ${p.last_name}` : (p.full_name || `${p.first_name} ${p.last_name}`), p: pos==='DEF'?'DST':pos, t: p.team||null, i: p.injury_status||null, r: p.search_rank||9e6};
+  }
+  return keep;
+}
+function parseRosterLine(line){
+  let s = line.trim(); if(!s) return null;
+  const starter = s.startsWith('*'); if(starter) s = s.slice(1).trim();
+  let teamHint=null; const mt = s.match(/\(([A-Za-z]{2,3})\)\s*$/); if(mt){ teamHint = teamAbbr(mt[1]); s = s.slice(0, mt.index).trim(); }
+  if(/\b(dst|d\/st|def|defense)\b/i.test(s)){ const ab = teamAbbr(s.replace(/\b(dst|d\/st|def|defense)\b/ig,'').trim()); return {raw:line, kind:'dst', team:ab, starter}; }
+  return {raw:line, kind:'player', name:s, teamHint, starter};
+}
+/*ENGINE-END*/
+return {TEAMS,FULL_TO_ABBR,NICK_TO_ABBR,ABBR_ALIASES,teamAbbr,MARKET_KIND,SIGMA,SKEW,FUMBLES_LOST,OFF_TD_PER_POINT,ATD_DEVIG,SLOT_ORDER,SLOT_ELIG,INJ_SHORT,INACTIVE,clamp,mean,median,amToProb,normInv,poissonTail,solveLambda,ouExpectation,normName,nthSundayUTC,etOffsetMs,weekWindow,parseGames,buildTeamGame,parseProps,inferPos,buildProjections,dstPoints,scorePlayer,coverageFlags,optimizeLineup,DEFAULT_CONFIG,trimPlayers,parseRosterLine};
+})();
+
+// The scoreboard parsing and matchup/status logic, kept exactly as tested (scoreboard test_ui.js).
+const C = (function(){
+/*CORE-START*/
+const SLEEPER = 'https://api.sleeper.app/v1';
+const ESPN_READS = 'https://lm-api-reads.fantasy.espn.com/apis/v3/games';
+const NFL_SB = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard';
+const PRO_TEAM = {1:'ATL',2:'BUF',3:'CHI',4:'CIN',5:'CLE',6:'DAL',7:'DEN',8:'DET',9:'GB',10:'TEN',11:'IND',12:'KC',13:'LV',14:'LAR',15:'MIA',16:'MIN',17:'NE',18:'NO',19:'NYG',20:'NYJ',21:'PHI',22:'ARI',23:'PIT',24:'LAC',25:'SF',26:'SEA',27:'TB',28:'WAS',29:'CAR',30:'JAX',33:'BAL',34:'HOU'};
+const POS_NAME = {1:'QB',2:'RB',3:'WR',4:'TE',5:'K',16:'DST'};
+const SLOT_NAME = {0:'QB',2:'RB',3:'RB/WR',4:'WR',5:'WR/TE',6:'TE',7:'OP',16:'DST',17:'K',23:'FLEX',20:'BN',21:'IR'};
+const SLOT_ORDER = {0:0,2:1,3:4,4:2,5:4,6:3,23:4,7:5,16:6,17:7};
+const NFL_ABBR = {WSH:'WAS', JAC:'JAX', LVR:'LV', GNB:'GB', KAN:'KC', NWE:'NE', NOR:'NO', SFO:'SF', TAM:'TB', ARZ:'ARI', BLT:'BAL', CLV:'CLE', HST:'HOU', LA:'LAR', OAK:'LV', SD:'LAC'};
+const NICK = {cardinals:'ARI',falcons:'ATL',ravens:'BAL',bills:'BUF',panthers:'CAR',bears:'CHI',bengals:'CIN',browns:'CLE',cowboys:'DAL',broncos:'DEN',lions:'DET',packers:'GB',texans:'HOU',colts:'IND',jaguars:'JAX',jags:'JAX',chiefs:'KC',raiders:'LV',chargers:'LAC',rams:'LAR',dolphins:'MIA',vikings:'MIN',patriots:'NE',pats:'NE',saints:'NO',giants:'NYG',jets:'NYJ',eagles:'PHI',steelers:'PIT','49ers':'SF',niners:'SF',seahawks:'SEA',buccaneers:'TB',bucs:'TB',titans:'TEN',commanders:'WAS'};
+function normAbbr(s){ if(!s) return null; const t=String(s).trim(); const up=t.toUpperCase().replace(/[^A-Z0-9]/g,''); if(NFL_ABBR[up]) return NFL_ABBR[up]; if(/^[A-Z]{2,3}$/.test(up)) return up; const low=t.toLowerCase(); for(const [n,a] of Object.entries(NICK)) if(low.includes(n)) return a; return up||null; }
+
+
+// ---- NFL scoreboard → per-game and per-team status
+function parseScoreboard(data){
+  const games = (data.events||[]).map(ev => {
+    const c = (ev.competitions||[])[0]||{};
+    const teams = (c.competitors||[]).map(x => ({abbr:normAbbr(x.team?.abbreviation), name:x.team?.displayName||'', score:Number(x.score||0), home:x.homeAway==='home', winner:x.winner===true}));
+    return {id:ev.id, date:ev.date, short:ev.shortName||'', state:ev.status?.type?.state||'pre', completed:!!ev.status?.type?.completed, detail:ev.status?.type?.shortDetail||'', teams};
+  });
+  return {week: data.week?.number ?? null, season: data.season?.year ?? null, games};
+}
+function teamStatusIndex(sb){ const idx={}; for(const g of sb.games) for(const t of g.teams) idx[t.abbr] = {state:g.state, detail:g.detail, game:g}; return idx; }
+function gameLine(g, team){
+  if(!g) return {text:'bye', cls:''};
+  const me = g.teams.find(t=>t.abbr===team), them = g.teams.find(t=>t.abbr!==team);
+  const vs = me && them ? `${me.home?'v':'@'} ${them.abbr}` : g.short;
+  if(g.state==='pre') return {text:`${vs} ${g.detail}`, cls:''};
+  const sc = me && them ? `${me.score}–${them.score}` : '';
+  return {text:`${vs} ${sc} ${g.state==='in' ? g.detail : 'Final'}`.trim(), cls: g.state==='in' ? 'live' : ''};
+}
+function leftCount(starters, idx){
+  let pre=0, live=0, done=0;
+  for(const s of starters){ const st = s.team ? idx[s.team] : null; if(!st) done++; else if(st.state==='in') live++; else if(st.state==='pre') pre++; else done++; }
+  return {pre, live, done, left: pre+live};
+}
+function cardStatus(sides, idx){
+  const all = sides.filter(Boolean).flatMap(s=>s.starters||[]);
+  if(!all.length) return {label:'', cls:''};
+  const c = leftCount(all, idx);
+  if(c.live) return {label:'LIVE', cls:'live'};
+  if(c.left===0) return {label:'FINAL', cls:'final'};
+  return {label: c.pre===all.length ? 'NOT STARTED' : `${c.left} LEFT`, cls:''};
+}
+
+// ---- Sleeper
+function sleeperSide(m, roster, users, slots, players){
+  const u = users.find(x => x.user_id===roster?.owner_id);
+  const s = roster?.settings||{};
+  return { name: u?.metadata?.team_name || u?.display_name || ('Roster '+(roster?.roster_id??'?')), owner: u?.display_name||'', record:`${s.wins||0}-${s.losses||0}${s.ties?'-'+s.ties:''}`,
+    points: Number(m?.points||0), projected:null,
+    starters: (m?.starters||[]).map((id,i) => { const p = players?.[id]; return {id, slot:slots[i]||'', name: p ? p.n : (id==='0' ? '—' : id), pos:p?.p||'', team:p?.t||null, pts: Number(m.starters_points?.[i] ?? m.players_points?.[id] ?? 0)}; }) };
+}
+function buildSleeperCard(cfg, league, users, rosters, matchups, players, week){
+  const un = (cfg.username||'').toLowerCase();
+  const me = users.find(u => (u.username||'').toLowerCase()===un || (u.display_name||'').toLowerCase()===un);
+  if(!me) throw new Error(`No Sleeper user "${cfg.username}" in this league`);
+  const myRoster = rosters.find(r => r.owner_id===me.user_id || (r.co_owners||[]).includes(me.user_id));
+  if(!myRoster) throw new Error('No roster owned by '+cfg.username);
+  const mine = matchups.find(m => m.roster_id===myRoster.roster_id);
+  const opp = mine ? matchups.find(m => m.matchup_id!=null && m.matchup_id===mine.matchup_id && m.roster_id!==mine.roster_id) : null;
+  const slots = (league.roster_positions||[]).filter(p => !['BN','IR','TAXI'].includes(p)).map(p => p==='SUPER_FLEX'?'SF':p==='FLEX'?'FLX':p);
+  return {kind:'league', name:cfg.name||league.name, platform:'Sleeper', week,
+    me: sleeperSide(mine, myRoster, users, slots, players), opp: opp ? sleeperSide(opp, rosters.find(r=>r.roster_id===opp.roster_id), users, slots, players) : null, bye: !mine || !opp};
+}
+
+// ---- ESPN
+function espnPlayerPoints(entry, period){
+  const pe = entry.playerPoolEntry||{}; const stats = pe.player?.stats||[];
+  const act = stats.find(s => s.scoringPeriodId===period && s.statSourceId===0), proj = stats.find(s => s.scoringPeriodId===period && s.statSourceId===1);
+  return {pts: act ? Number(act.appliedTotal||0) : Number(pe.appliedStatTotal||0), proj: proj ? Number(proj.appliedTotal||0) : null};
+}
+function espnSide(s, teams, members, period){
+  if(!s) return null; const t = teams[s.teamId]||{};
+  const entries = s.rosterForCurrentScoringPeriod?.entries || s.rosterForMatchupPeriod?.entries || [];
+  const starters = entries.filter(e => e.lineupSlotId!==20 && e.lineupSlotId!==21)
+    .sort((a,b) => (SLOT_ORDER[a.lineupSlotId]??9)-(SLOT_ORDER[b.lineupSlotId]??9))
+    .map(e => { const p = e.playerPoolEntry?.player||{}; const pp = espnPlayerPoints(e, period); return {slot:SLOT_NAME[e.lineupSlotId]||'', name:p.fullName||'?', pos:POS_NAME[p.defaultPositionId]||'', team:PRO_TEAM[p.proTeamId]||null, pts:pp.pts, proj:pp.proj}; });
+  const projSum = starters.some(x=>x.proj!=null) ? starters.reduce((a,x)=>a+(x.proj||0),0) : null;
+  return { name:t.name||('Team '+s.teamId), owner:(t.owners||[]).map(o=>members[o]).filter(Boolean).join(', '), record:t.record||'', points: Number(s.totalPointsLive ?? s.totalPoints ?? 0), projected: s.totalProjectedPointsLive ?? projSum, starters };
+}
+function buildEspnCard(cfg, data, week){
+  const period = week || data.status?.currentMatchupPeriod || data.scoringPeriodId;
+  const teams = Object.fromEntries((data.teams||[]).map(t => [t.id, {id:t.id, name: t.name || `${t.location||''} ${t.nickname||''}`.trim(), abbrev:t.abbrev, owners:t.owners||[], record:`${t.record?.overall?.wins??0}-${t.record?.overall?.losses??0}${t.record?.overall?.ties?'-'+t.record.overall.ties:''}`}]));
+  const members = Object.fromEntries((data.members||[]).map(m => [m.id, m.displayName || `${m.firstName||''} ${m.lastName||''}`.trim()]));
+  if(!cfg.myTeamId) return {kind:'league', name:cfg.name, platform:'ESPN', week:period, pick: Object.values(teams).map(t => ({id:t.id, name:t.name, owner:t.owners.map(o=>members[o]).filter(Boolean).join(', ')}))};
+  const m = (data.schedule||[]).find(s => s.matchupPeriodId===period && (s.home?.teamId===cfg.myTeamId || s.away?.teamId===cfg.myTeamId));
+  if(!m) return {kind:'league', name:cfg.name, platform:'ESPN', week:period, me:{name:teams[cfg.myTeamId]?.name||'My team', record:teams[cfg.myTeamId]?.record||'', points:0, starters:[]}, opp:null, bye:true};
+  const home = m.home?.teamId===cfg.myTeamId;
+  return {kind:'league', name:cfg.name, platform:'ESPN', week:period, me: espnSide(home?m.home:m.away, teams, members, period), opp: espnSide(home?m.away:m.home, teams, members, period), winner: m.winner, bye:false};
+}
+
+// ---- Survivor
+function survivorRows(entries, weekGames, week){
+  // entries: {A:['DET','JAX',...]} (index 0 = week 1); weekGames: {w: games[]}
+  return Object.entries(entries).map(([entry, picks]) => {
+    let alive=true, outWeek=null; const hist=[];
+    for(let w=1; w<=week; w++){
+      const team = normAbbr(picks[w-1]); const games = weekGames[w];
+      if(!team){ hist.push({w, team:null, result: w<week ? 'no pick' : 'pending'}); continue; }   // a missing past pick is shown, not treated as a loss
+      const g = games ? games.find(g => g.teams.some(t => t.abbr===team)) : null;
+      let result = 'pending';
+      if(!games) result = 'pending'; else if(!g) result = 'no game';
+      else if(g.state==='post'){ const me=g.teams.find(t=>t.abbr===team), them=g.teams.find(t=>t.abbr!==team); result = me.winner ? 'win' : (them && me.score===them.score ? 'tie' : 'loss'); }
+      else if(g.state==='in') result = 'live';
+      hist.push({w, team, game:g, result});
+      if(alive && (result==='loss' || result==='tie')){ alive=false; outWeek=w; }
+    }
+    return {entry, alive, outWeek, now: hist[week-1] || {w:week, team:null, result:'pending'}, hist};
+  });
+}
+function trimPlayers(raw){ const keep={}; for(const [id,p] of Object.entries(raw)){ if(!['QB','RB','WR','TE','K','DEF'].includes(p.position)) continue; keep[id]={n: p.position==='DEF' ? `${p.first_name} ${p.last_name}` : (p.full_name||`${p.first_name} ${p.last_name}`), p:p.position==='DEF'?'DST':p.position, t:p.team||null}; } return keep; }
+/*CORE-END*/
+return {SLEEPER,ESPN_READS,NFL_SB,PRO_TEAM,POS_NAME,SLOT_NAME,SLOT_ORDER,NFL_ABBR,NICK,normAbbr,parseScoreboard,teamStatusIndex,gameLine,leftCount,cardStatus,sleeperSide,buildSleeperCard,espnPlayerPoints,espnSide,buildEspnCard,survivorRows,trimPlayers};
+})();
+
+const {TEAMS, teamAbbr, normName, weekWindow, parseGames, buildTeamGame, parseProps, buildProjections,
+       dstPoints, scorePlayer, coverageFlags, optimizeLineup, trimPlayers, parseRosterLine,
+       INJ_SHORT, INACTIVE, DEFAULT_CONFIG, SLOT_ORDER, SLOT_ELIG} = E;
+const {SLEEPER, ESPN_READS, NFL_SB, PRO_TEAM, POS_NAME, SLOT_NAME, normAbbr, parseScoreboard,
+       teamStatusIndex, gameLine, leftCount, cardStatus, buildSleeperCard, buildEspnCard, survivorRows,
+       espnPlayerPoints} = C;
+
+// ============================================================ state and storage
+const LS = {config:'startline.config.v2', cache:'startline.cache.v2', players:'startline.players.v2',
+            live:'startline.live.v2', nfl:'startline.nfl.v2', cbs:'startline.cbs.v2',
+            box:'startline.box.v2', sproj:'startline.sproj.v2', snap:'startline.snap.v2', pin:'startline.pin.v2', tab:'startline.tab'};
+const PLATFORM = {sleeper:'Sleeper', espn:'ESPN', cbs:'CBS'};
+
+const state = {
+  config:null, cache:null, players:null, live:{}, nfl:{}, cbs:{}, box:{}, cards:[], sbIdx:{},
+  week:null, autoWeek:null, season:null, credits:null,
+  proj:null, sproj:null, teamGame:{}, views:{}, rostered:{}, lgRost:{},
+  tab:null,
+  busy:false, busyMsg:'', error:null, at:null, timer:null, deckX:0,
+};
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (n,d=1) => n==null||!isFinite(n) ? '—' : Number(n).toFixed(d);
+const pct = p => p==null ? '—' : Math.round(p*100)+'%';
+const signed = n => n==null ? '—' : (n>0?'+':'')+n.toFixed(1);
+const ago = ms => { const s=Math.round((Date.now()-ms)/1000); return s<60?'just now':s<3600?Math.round(s/60)+' min ago':new Date(ms).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}); };
+function loadJSON(k){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):null; }catch(e){ return null; } }
+function saveJSON(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ toast('Could not save to browser storage: '+e.message); return false; } }
+let toastT; function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'), 3000); }
+function setBusy(msg){ state.busyMsg = msg; renderStatus(); }
+
+function loadConfig(){
+  const saved = loadJSON(LS.config) || {};
+  const cfg = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+  if(typeof saved.worker === 'string') cfg.worker = saved.worker;
+  cfg.odds = {...cfg.odds, ...(saved.odds||{})};
+  cfg.sleeper = {...cfg.sleeper, ...(saved.sleeper||{})};
+  cfg.aliases = {...cfg.aliases, ...(saved.aliases||{})};
+  if(saved.refreshSeconds) cfg.refreshSeconds = saved.refreshSeconds;
+  if(Array.isArray(saved.leagues) && saved.leagues.length) cfg.leagues = saved.leagues;
+  return cfg;
+}
+const league = id => state.config.leagues.find(l => l.id===id);
+function workerBase(){ return (state.config.worker||'').trim().replace(/\/+$/,''); }
+
+// ============================================================ Sleeper player list and name matching
+function playerIndex(){
+  if(state._pidx && state._pidx.src===state.players) return state._pidx.idx;
+  const idx = {}; if(state.players) for(const [id,p] of Object.entries(state.players.byId)){ const nn=normName(p.n); (idx[nn] ||= []).push({id, ...p}); }
+  for(const arr of Object.values(idx)) arr.sort((a,b) => a.r-b.r);
+  state._pidx = {src:state.players, idx}; return idx;
+}
+function alias(nn){ return state.config.aliases[nn] || nn; }
+function lookupSleeper(nn, name, game){
+  const idx = playerIndex(); const arr = idx[alias(nn)] || idx[nn];
+  if(arr && arr.length){
+    const inGame = game ? arr.find(p => p.t===game.home || p.t===game.away) : null;
+    const p = inGame || arr[0]; return {id:p.id, pos:p.p, team:p.t, inj:p.i};
+  }
+  const parts = nn.split(' '); if(parts.length<2 || !game) return null;
+  const last = parts[parts.length-1], fi = nn[0];
+  const cands = []; for(const [k,list] of Object.entries(idx)){ if(k.endsWith(' '+last) && k[0]===fi) for(const p of list) if(p.t===game.home || p.t===game.away) cands.push(p); }
+  if(cands.length===1) return {id:cands[0].id, pos:cands[0].p, team:cands[0].t, inj:cands[0].i};
+  return null;
+}
+function findProjection(nn, teamHint){
+  const P = state.proj; if(!P) return null;
+  const a = alias(nn); if(P[a]) return P[a]; if(P[nn]) return P[nn];
+  const parts = nn.split(' '); if(parts.length<2) return null;
+  const last = parts[parts.length-1], fi = nn[0];
+  let c = Object.values(P).filter(p => p.key.endsWith(' '+last) && p.key[0]===fi);
+  if(teamHint) c = c.filter(p => p.team===teamHint || p.teamSleeper===teamHint);
+  return c.length===1 ? c[0] : null;
+}
+function sleeperPlayer(nn, teamHint){
+  const idx = playerIndex(); const list = idx[alias(nn)] || idx[nn] || [];
+  return list.find(p => !teamHint || p.t===teamHint) || list[0] || null;
+}
+async function fetchJSON(url){ const r = await fetch(url); if(!r.ok){ const t = await r.text().catch(()=>''); throw new Error(`${r.status}${t?': '+t.slice(0,120):''}`); } return r.json(); }
+async function ensurePlayers(){
+  if(state.players && Date.now()-state.players.at < 20*3600e3) return state.players.byId;
+  setBusy('Downloading the Sleeper player list (once a day, ~5 MB)…');
+  const raw = await fetchJSON(`${SLEEPER}/players/nfl`);
+  state.players = {at:Date.now(), byId:trimPlayers(raw)}; state._pidx = null; saveJSON(LS.players, state.players);
+  return state.players.byId;
+}
+// Sleeper's free weekly stat projections (CORS-open, no key) — the fallback source when a
+// starter has no priced line. Trimmed to rostered-position ids and the ten stats we score.
+async function ensureSproj(){
+  const wk = state.week || state.autoWeek;
+  if(!wk || !state.season || !state.players) return;
+  const cur = state.sproj;
+  if(cur && cur.week===wk && cur.season===state.season && Date.now()-cur.at < 6*3600e3) return;
+  const raw = await fetchJSON(`${SLEEPER}/projections/nfl/regular/${state.season}/${wk}`);
+  const keep = {};
+  for(const [id, s] of Object.entries(raw)){
+    if(!s || !state.players.byId[id]) continue;
+    keep[id] = {py:s.pass_yd||0, ptd:s.pass_td||0, pint:s.pass_int||0, ry:s.rush_yd||0, rtd:s.rush_td||0,
+                rc:s.rec||0, rcy:s.rec_yd||0, rctd:s.rec_td||0, fl:s.fum_lost||0, k:s.pts_std||0};
+  }
+  state.sproj = {at:Date.now(), week:wk, season:state.season, by:keep};
+  saveJSON(LS.sproj, state.sproj);
+}
+
+// ============================================================ The Odds API (costs credits, on demand only)
+async function oddsGet(path, params){
+  const base = workerBase();
+  if(!base) throw new Error('Add your Cloudflare Worker URL in Settings');
+  const url = new URL(base + path);
+  for(const [k,v] of Object.entries(params)) if(v!=null && v!=='') url.searchParams.set(k, v);
+  const r = await fetch(url.toString());
+  const rem = r.headers.get('x-requests-remaining');
+  if(rem!=null) state.credits = {remaining:Number(rem), used:Number(r.headers.get('x-requests-used'))};
+  if(!r.ok){ const t = await r.text(); throw new Error(`Odds API ${r.status}: ${t.slice(0,200)}`); }
+  return r.json();
+}
+async function pullLines(){
+  if(state.busy) return; state.busy=true; state.error=null;
+  try{
+    const cfg = state.config.odds; const bookFilter = new Set((cfg.books||'').split(',').map(s=>s.trim()).filter(Boolean));
+    setBusy('Pulling game lines…');
+    const all = await oddsGet('/sports/americanfootball_nfl/odds', {regions:cfg.region||'us', markets:'spreads,totals', oddsFormat:'american'});
+    const w = weekWindow(); let events = all.filter(ev => { const t=Date.parse(ev.commence_time); return t>=w.start && t<w.end; });
+    if(!events.length) events = all.filter(ev => Date.parse(ev.commence_time) < Date.now()+8*86400e3);
+    if(!events.length) throw new Error('No NFL games found in the next week');
+    const games = parseGames(events, bookFilter); const store = {}; let done=0;
+    const prev = state.cache && state.cache.window && state.cache.window.start===w.start ? state.cache : null;
+    if(prev) for(const [id,g] of Object.entries(prev.games)) if(!games[id]){ games[id] = {...g, stale:true}; for(const [k,rec] of Object.entries(prev.store)) if(rec.gameId===id) store[k] = rec; }
+    const markets = (cfg.markets||DEFAULT_CONFIG.odds.markets).split(',').map(s=>s.trim()).filter(Boolean).join(',');
+    for(let i=0;i<events.length;i+=3){
+      await Promise.all(events.slice(i,i+3).map(async ev => {
+        const eo = await oddsGet(`/sports/americanfootball_nfl/events/${ev.id}/odds`, {regions:cfg.region||'us', markets, oddsFormat:'american'});
+        parseProps(eo, bookFilter, store); done++; setBusy(`Pulling props ${done}/${events.length}…`);
+      }));
+    }
+    state.cache = {at:Date.now(), games, store, window:w, credits:state.credits};
+    saveJSON(LS.cache, state.cache);
+    toast(`Lines pulled for ${events.length} games`);
+  }catch(e){ state.error = e.message; }
+  state.busy=false; state.busyMsg='';
+  recompute(); applyProjectedFinals(); render();
+}
+
+// ============================================================ live scores (free)
+async function nflWeek(w){
+  const key = 'w'+w, c = state.nfl[key];
+  if(c && c.final) return c.games;
+  const raw = await fetchJSON(`${NFL_SB}?seasontype=2&week=${w}&dates=${state.season}`);
+  const sb = parseScoreboard(raw); const final = sb.games.length>0 && sb.games.every(g => g.state==='post');
+  state.nfl[key] = {games:sb.games, final, at:Date.now()}; if(final) saveJSON(LS.nfl, state.nfl);
+  return sb.games;
+}
+// Per-game box scores (same free ESPN feed as the scoreboard) settle CBS-style leagues where no
+// platform API reports points: TDs and kicker points come straight from the box, def/ST TDs from
+// the scoring plays. Finals are cached; live games re-fetch on every refresh.
+const NFL_SUMMARY = NFL_SB.replace('/scoreboard', '/summary');
+function parseBoxscore(sum){
+  const players = {}, dstTd = {}, dstSaf = {};
+  for(const side of (sum.boxscore?.players || [])){
+    const team = normAbbr(side.team?.abbreviation);
+    for(const cat of (side.statistics || [])){
+      const L = cat.labels || [], col = lbl => L.indexOf(lbl);
+      for(const a of (cat.athletes || [])){
+        const name = a.athlete?.displayName; if(!name) continue;
+        const p = players[normName(name)+'|'+team] ||= {name, team, passYds:0, passTd:0, ints:0, rushYds:0, rushTd:0, rec:0, recYds:0, recTd:0, retTd:0, fumLost:0, kickPts:0};
+        const n = lbl => { const i = col(lbl); return i>=0 ? Number(a.stats?.[i])||0 : 0; };
+        if(cat.name==='passing'){ p.passYds += n('YDS'); p.passTd += n('TD'); p.ints += n('INT'); }
+        else if(cat.name==='rushing'){ p.rushYds += n('YDS'); p.rushTd += n('TD'); }
+        else if(cat.name==='receiving'){ p.rec += n('REC'); p.recYds += n('YDS'); p.recTd += n('TD'); }
+        else if(cat.name==='fumbles'){ p.fumLost += n('LOST'); }
+        else if(cat.name==='kickReturns' || cat.name==='puntReturns'){ p.retTd += n('TD'); }
+        else if(cat.name==='kicking'){ p.kickPts += n('PTS'); }
+      }
+    }
+  }
+  for(const sp of (sum.scoringPlays || [])){
+    const t = normAbbr(sp.team?.abbreviation); if(!t) continue;
+    if(sp.type?.abbreviation==='SF'){ dstSaf[t] = (dstSaf[t]||0)+1; continue; }
+    if(sp.type?.abbreviation!=='TD' || !/(interception|fumble|punt|kick(off)?|blocked[^.]*) return/i.test(sp.text||'')) continue;
+    dstTd[t] = (dstTd[t]||0)+1;
+  }
+  return {players, dstTd, dstSaf};
+}
+async function loadBox(){
+  const started = {};
+  for(const st of Object.values(state.sbIdx)) if(st.state!=='pre' && st.game?.id) started[st.game.id] = st.state;
+  let save = false;
+  await Promise.all(Object.entries(started).map(async ([id, gs]) => {
+    if(state.box[id]?.final) return;
+    try{
+      const parsed = parseBoxscore(await fetchJSON(`${NFL_SUMMARY}?event=${id}`));
+      state.box[id] = {...parsed, final: gs==='post', at: Date.now()};
+      if(gs==='post') save = true;
+    }catch(e){}
+  }));
+  if(save){ const finals = {}; for(const [id,b] of Object.entries(state.box)) if(b.final) finals[id] = b; saveJSON(LS.box, finals); }
+}
+function boxActual(e, lg){
+  const st = e.team ? state.sbIdx[e.team] : null;
+  const box = st && st.game ? state.box[st.game.id] : null;
+  if(!box) return null;
+  if(e.pos==='DST') return lg.scoring.dst==='tdonly' ? 6*(box.dstTd[e.team]||0) + 2*((box.dstSaf||{})[e.team]||0) : null;
+  const nn = normName(e.name);
+  let p = box.players[nn+'|'+e.team];
+  if(!p){
+    const last = nn.split(' ').pop(), init = nn[0];
+    const cand = Object.entries(box.players).filter(([k]) => { const [n,t] = k.split('|'); return t===e.team && n.split(' ').pop()===last && n[0]===init; });
+    if(cand.length===1) p = cand[0][1];
+  }
+  if(!p) return null;
+  const s = lg.scoring;
+  if(e.pos==='K') return p.kickPts*(s.kMult||1);
+  return s.passYd*p.passYds + s.passTd*p.passTd + s.int*p.ints + s.rushYd*p.rushYds + s.rushTd*(p.rushTd+p.retTd)
+       + s.rec*p.rec + s.recYd*p.recYds + s.recTd*p.recTd + s.fumble*p.fumLost;
+}
+// League-wide rostered-player sets (every team, not just mine) so the FA pool knows who is taken.
+function rostSet(list){
+  const nt = new Set(), n = new Set(), dst = new Set();
+  for(const x of list){
+    if(!x || !x.name) continue; const k = normName(x.name); n.add(k); nt.add(k+'|'+(x.team||''));
+    // a rostered defense hides that team's DST stream — names vary by platform
+    // ('Tennessee Titans' on Sleeper, 'Titans D/ST' on ESPN, 'Titans DST' on CBS)
+    if(x.team && (/\bd\/?st\b|\bdefense\b/i.test(x.name) || teamAbbr(x.name)===x.team)) dst.add(x.team);
+  }
+  return {at:Date.now(), nt, n, dst};
+}
+async function loadSleeperCard(lg, week){
+  const id = lg.leagueId; if(!id) throw new Error('Add the Sleeper league ID in Settings');
+  const [meta, users, rosters, matchups] = await Promise.all([
+    fetchJSON(`${SLEEPER}/league/${id}`), fetchJSON(`${SLEEPER}/league/${id}/users`),
+    fetchJSON(`${SLEEPER}/league/${id}/rosters`), fetchJSON(`${SLEEPER}/league/${id}/matchups/${week}`)]);
+  const players = state.players ? state.players.byId : {};
+  const card = buildSleeperCard({...lg, username:state.config.sleeper.username}, meta, users, rosters, matchups, players, week);
+  state.lgRost[lg.id] = rostSet(rosters.flatMap(x => x.players||[]).map(pid => { const sp = players[pid]; return sp && {name:sp.n, team:sp.t}; }));
+  const un = (state.config.sleeper.username||'').toLowerCase();
+  const me = users.find(u => (u.username||'').toLowerCase()===un || (u.display_name||'').toLowerCase()===un);
+  const r = me && rosters.find(x => x.owner_id===me.user_id || (x.co_owners||[]).includes(me.user_id));
+  if(r){
+    const m = matchups.find(x => x.roster_id===r.roster_id);
+    const slots = (meta.roster_positions||[]).filter(p => p!=='BN' && p!=='TAXI' && p!=='IR').map(p => ({SUPER_FLEX:'SFLEX', DEF:'DST'}[p] || p));
+    const slotOf = {}; (r.starters||[]).forEach((id,i) => { if(id && id!=='0') slotOf[id] = slots[i] || null; });
+    state.live[lg.id] = {at:Date.now(), kind:'sleeper', players:r.players||[], starters:(r.starters||[]).filter(x => x && x!=='0'),
+                         taxi:r.taxi||[], reserve:r.reserve||[], pts: (m && m.players_points) || {}, slotOf};
+    if(card.me){
+      const bench = (ro, mu) => { const inSlots = new Set((ro.starters||[]).filter(x => x && x!=='0'));
+        const taxi = new Set(ro.taxi||[]), ir = new Set(ro.reserve||[]), pp = (mu && mu.players_points) || {};
+        return (ro.players||[]).filter(pid => !inSlots.has(pid)).map(pid => { const sp = players[pid];
+          return {slot: taxi.has(pid)?'TX':ir.has(pid)?'IR':'BN', name: sp?sp.n:'Sleeper #'+pid, pos: sp?.p||'', team: sp?.t||null, pts: pp[pid]!=null ? Number(pp[pid]) : null};
+        }).sort((a,b) => (a.slot==='BN'?0:1) - (b.slot==='BN'?0:1)); };
+      card.me.bench = bench(r, m);
+      const om = m && matchups.find(x => x.matchup_id===m.matchup_id && x.roster_id!==m.roster_id);
+      const or_ = om && rosters.find(x => x.roster_id===om.roster_id);
+      if(card.opp && or_) card.opp.bench = bench(or_, om);
+      if(card.me && me.avatar) card.me.avatar = `https://sleepercdn.com/avatars/thumbs/${me.avatar}`;
+      const ou = or_ && users.find(u => u.user_id===or_.owner_id);
+      if(card.opp && ou?.avatar) card.opp.avatar = `https://sleepercdn.com/avatars/thumbs/${ou.avatar}`;
+    }
+  }
+  return card;
+}
+function espnSnapshot(data, lg, period){
+  const m = (data.schedule||[]).find(s => s.matchupPeriodId===period && (s.home?.teamId===lg.myTeamId || s.away?.teamId===lg.myTeamId));
+  const side = m ? (m.home?.teamId===lg.myTeamId ? m.home : m.away) : null;
+  const entries = side?.rosterForCurrentScoringPeriod?.entries || side?.rosterForMatchupPeriod?.entries || [];
+  return {at:Date.now(), kind:'espn', entries: entries.map(e => {
+    const p = e.playerPoolEntry?.player || {};
+    return {name:p.fullName||'?', pos:POS_NAME[p.defaultPositionId]||'', team:PRO_TEAM[p.proTeamId]||null,
+            slot:SLOT_NAME[e.lineupSlotId]||'', pts: espnPlayerPoints(e, period).pts,
+            starter: e.lineupSlotId!==20 && e.lineupSlotId!==21, ir: e.lineupSlotId===21};
+  })};
+}
+async function loadEspnCard(lg, week){
+  if(!lg.leagueId) throw new Error('Add the ESPN league ID in Settings');
+  const views = 'view=mMatchupScore&view=mScoreboard&view=mTeam&view=mRoster';
+  const past = week && week!==state.autoWeek, q = past ? `&scoringPeriodId=${week}` : '';
+  const w = workerBase();
+  const url = w ? `${w}/espn/${lg.game||'ffl'}/${lg.season}/${lg.leagueId}?${views}${q}`
+                : `${ESPN_READS}/${lg.game||'ffl'}/seasons/${lg.season}/segments/0/leagues/${lg.leagueId}?${views}${q}`;
+  let data;
+  try{ data = await fetchJSON(url); }
+  catch(e){ throw new Error(w ? `Worker: ${e.message}` : `ESPN blocked the direct request (${e.message}). Private leagues need the worker URL in Settings.`); }
+  const card = buildEspnCard(lg, data, past ? week : null);
+  for(const side of [card.me, card.opp]){ if(!side) continue;
+    const t = (data.teams||[]).find(x => (x.name || `${x.location||''} ${x.nickname||''}`.trim())===side.name);
+    if(t && t.logo) side.avatar = t.logo;
+  }
+  state.lgRost[lg.id] = rostSet([...(data.teams||[]).flatMap(t => t.roster?.entries||[]),
+    ...(data.schedule||[]).flatMap(s => [s.home, s.away]).flatMap(x => x?.rosterForCurrentScoringPeriod?.entries || x?.rosterForMatchupPeriod?.entries || [])]
+    .map(e => { const p = e.playerPoolEntry?.player||{}; return {name:p.fullName, team:PRO_TEAM[p.proTeamId]||null}; }));
+  if(lg.myTeamId) state.live[lg.id] = espnSnapshot(data, lg, past ? week : (data.status?.currentMatchupPeriod || data.scoringPeriodId));
+  if(card.me && lg.myTeamId){
+    const period = past ? week : (data.status?.currentMatchupPeriod || data.scoringPeriodId);
+    const m = (data.schedule||[]).find(s => s.matchupPeriodId===period && (s.home?.teamId===lg.myTeamId || s.away?.teamId===lg.myTeamId));
+    const bench = side => (side?.rosterForCurrentScoringPeriod?.entries || side?.rosterForMatchupPeriod?.entries || [])
+      .filter(e => e.lineupSlotId===20 || e.lineupSlotId===21)
+      .map(e => { const p = e.playerPoolEntry?.player || {};
+        return {slot: e.lineupSlotId===21?'IR':'BN', name: p.fullName||'?', pos: POS_NAME[p.defaultPositionId]||'', team: PRO_TEAM[p.proTeamId]||null, pts: espnPlayerPoints(e, period).pts}; });
+    if(m){ const mine = m.home?.teamId===lg.myTeamId ? m.home : m.away;
+      card.me.bench = bench(mine); if(card.opp) card.opp.bench = bench(m.home?.teamId===lg.myTeamId ? m.away : m.home); }
+  }
+  return card;
+}
+// CBS live link: the league subdomain's JSON API, reached through the worker (which holds the login
+// cookie). One scoring/live call carries both scores, the opponent, the record, and every roster,
+// so the card and the start/sit tab sync themselves. Any failure falls back to the manual card.
+async function loadCbsCard(lg, week){
+  const card = {kind:'cbs', name:lg.name, platform:'CBS', week, myTeam:lg.myTeam||'My team',
+                opp:(lg.schedule||{})[week]||'', url:lg.url||'', scores: state.cbs[week]||{}};
+  const base = workerBase();
+  if(!base || !lg.leagueId || (state.autoWeek && week!==state.autoWeek)) return card;
+  try{
+    const data = await fetchJSON(`${base}/cbs/api/league/scoring/live?version=3.0&response_format=json&league_id=${encodeURIComponent(lg.leagueId)}`);
+    const ls = data.body?.live_scoring;
+    if(!ls || !Array.isArray(ls.teams)) throw new Error('no live scoring in the CBS response');
+    const mine = ls.teams.find(t => String(t.id)===String(ls.my_team_id));
+    if(!mine) throw new Error('logged-in team not found in the CBS feed');
+    // Mid-week this feed still carries LAST week's matchup (no week param on the endpoint;
+    // it self-reports its week as `period`). Until CBS rolls over, the card plays pregame:
+    // stale points zero out below so the new week's projections take over.
+    const cbsWeek = Number(ls.period) || null;
+    const stale = !!(cbsWeek && cbsWeek < week);
+    const mu = (mine.matchups||[])[0] || {};
+    const oppT = ls.teams.find(t => String(t.id)===String(mu.opponent_team_id)) || null;
+    const side = t => ({
+      name: t.name || '?', record: `${t.record||''}${Number(t.t)?'-'+t.t:''}`,
+      points: Number(t.pts)||0, projected: null, avatar: t.logo || null,
+      starters: (t.players||[]).filter(p => p.status==='Active').map(p => ({
+        slot: p.roster_pos==='RB-WR-TE' ? 'FLEX' : (p.roster_pos||p.position||''),
+        name: p.fullname || `${p.firstname||''} ${p.lastname||''}`.trim(),
+        pos: p.position||'', team: normAbbr(p.pro_team), pts: Number(p.fpts)||0,
+      })),
+      bench: (t.players||[]).filter(p => p.status!=='Active').map(p => ({
+        slot:'BN', name: p.fullname || `${p.firstname||''} ${p.lastname||''}`.trim(),
+        pos: p.position||'', team: normAbbr(p.pro_team), pts: p.fpts!=null ? Number(p.fpts) : null,
+      })),
+    });
+    card.me = side(mine);
+    card.opp = oppT ? side(oppT)
+             : mu.opponent_team ? {name:mu.opponent_team, record:'', points:Number(mu.opponent_pts)||0, projected:null, starters:[]} : null;
+    if(stale){
+      card.stale = cbsWeek;
+      for(const s of [card.me, card.opp]){ if(!s) continue;
+        s.points = 0;
+        for(const p of s.starters||[]) p.pts = 0;
+        for(const p of s.bench||[]) p.pts = null;
+      }
+      const schedOpp = (lg.schedule||{})[week];
+      if(schedOpp && card.opp){ card.opp.name = schedOpp; card.opp.record = ''; card.opp.avatar = null; }
+    }
+    state.live[lg.id] = {at:Date.now(), kind:'cbs', entries: (mine.players||[]).map(p => ({
+      name: p.fullname || `${p.firstname||''} ${p.lastname||''}`.trim(), pos: p.position||'',
+      team: normAbbr(p.pro_team), slot: p.roster_pos==='RB-WR-TE' ? 'FLEX' : (p.roster_pos||null),
+      starter: p.status==='Active', pts: stale || p.fpts==null ? null : Number(p.fpts),
+    }))};
+    state.lgRost[lg.id] = rostSet(ls.teams.flatMap(t => (t.players||[]).map(p => ({name: p.fullname || `${p.firstname||''} ${p.lastname||''}`.trim(), team: normAbbr(p.pro_team)}))));
+  }catch(e){ card.liveErr = e.message; }
+  return card;
+}
+function loadCard(lg, week){
+  if(lg.platform==='sleeper') return loadSleeperCard(lg, week);
+  if(lg.platform==='espn') return loadEspnCard(lg, week);
+  return loadCbsCard(lg, week);
+}
+async function refreshScores(){
+  if(state.busy) return; state.busy=true; state.error=null; setBusy('Refreshing scores…');
+  try{
+    try{ const st = await fetchJSON(`${SLEEPER}/state/nfl`); state.autoWeek = st.week; state.season = Number(st.season)||state.season; }catch(e){}
+    if(!state.season) state.season = (state.config.leagues.find(l => l.season)||{}).season || new Date().getFullYear();
+    if(!state.autoWeek){ try{ const sb = parseScoreboard(await fetchJSON(NFL_SB)); state.autoWeek = sb.week||1; }catch(e){ state.autoWeek = 1; } }
+    const week = state.week || state.autoWeek || 1;
+    try{ state.sbIdx = teamStatusIndex({games: await nflWeek(week)}); }catch(e){ state.sbIdx = {}; }
+    try{ await loadBox(); }catch(e){}
+    try{ await ensurePlayers(); }catch(e){ state.error = 'Sleeper player list failed: '+e.message; }
+    try{ await ensureSproj(); }catch(e){}
+    setBusy('Loading matchups…');
+    const jobs = state.config.leagues.map(lg =>
+      loadCard(lg, week).then(c => { c.id = lg.id; return c; })
+        .catch(e => ({kind:'league', id:lg.id, name:lg.name, platform:PLATFORM[lg.platform]||'', week, error:e.message})));
+    state.cards = await Promise.all(jobs); state.at = Date.now();
+    saveJSON(LS.live, state.live);
+    recompute(); applyProjectedFinals();
+    saveJSON(LS.snap, {at:state.at, week, autoWeek:state.autoWeek, season:state.season, cards:state.cards, sbIdx:state.sbIdx});
+  }catch(e){ state.error = 'Refresh failed: '+e.message; }
+  state.busy=false; state.busyMsg=''; render(); schedule();
+}
+function anyStarterLive(){
+  for(const c of state.cards){
+    if(c.kind!=='league' && c.kind!=='cbs') continue;
+    for(const s of [c.me, c.opp]){ if(!s) continue;
+      for(const p of s.starters||[]){ const st = p.team ? state.sbIdx[p.team] : null; if(st && st.state==='in') return true; } }
+  }
+  return false;
+}
+function schedule(){
+  clearTimeout(state.timer);
+  const secs = anyStarterLive() ? Math.max(20, state.config.refreshSeconds||60) : 300;
+  state.timer = setTimeout(() => { if(document.visibilityState==='visible') refreshScores(); else schedule(); }, secs*1000);
+}
+
+// ============================================================ rosters → league start/sit views
+function dstEntry(team, lg){
+  const tg = state.teamGame[team]; const pts = dstPoints(lg.scoring.dst, tg);
+  return {key:'dst:'+team, name:(TEAMS.find(t=>t[1]===team)||[team])[0], pos:'DST', team, inj:null, stats:{}, pts, flags: tg ? [] : ['no game this week'], tg};
+}
+function kickedOff(tg){ return !!(tg && tg.commence && Date.parse(tg.commence) < Date.now()); }
+// A missing market only matters if this league scores the stat it prices —
+// a TD-only league has no use for rush/rec yardage lines.
+function flagMatters(f, lg){
+  const sc = lg.scoring;
+  if(f==='no pass yds') return !!sc.passYd;
+  if(f==='no pass TD') return !!sc.passTd;
+  if(f==='no rush yds') return !!sc.rushYd;
+  if(f==='no rec yds' || f==='no rec line') return !!(sc.rec || sc.recYd);
+  return true;
+}
+function entryFrom(proj, lg, extra){
+  const tg = proj.team ? state.teamGame[proj.team] : null;
+  const pts = scorePlayer(proj, lg, state.teamGame); const flags = coverageFlags(proj).filter(f => flagMatters(f, lg));
+  if(proj.inj) flags.unshift(INJ_SHORT[proj.inj]||proj.inj);
+  if(proj.posGuess) flags.push('position guessed');
+  if(kickedOff(tg)) flags.push('kicked off');
+  return {...proj, ...extra, pts, flags, tg};
+}
+function stubEntry(name, pos, team, inj, extra){
+  const flags = []; const tg = team ? state.teamGame[team] : null;
+  const fullSlate = state.cache && Object.keys(state.cache.games).length >= 10;
+  if(inj) flags.push(INJ_SHORT[inj]||inj);
+  const bye = fullSlate && team && !tg;
+  if(bye) flags.push('bye'); else if(state.cache) flags.push('no line');
+  if(kickedOff(tg)) flags.push('kicked off');
+  return {key:'stub:'+normName(name), name, pos:pos||'?', team:team||null, inj, stats:{}, pts: bye ? 0 : null, flags, tg, ...extra};
+}
+function resolveRoster(lg){
+  const entries = [], notes = [], live = state.live[lg.id];
+  if(lg.platform==='sleeper'){
+    if(!live) return {entries, notes:['Refresh scores to load this roster from Sleeper.'], current:null};
+    const starters = new Set(live.starters), taxi = new Set(live.taxi), reserve = new Set(live.reserve);
+    for(const id of live.players){
+      const sp = state.players?.byId[id]; const name = sp ? sp.n : ('Sleeper #'+id); const nn = normName(name);
+      const extra = {starter:starters.has(id), taxi:taxi.has(id), ir:reserve.has(id), sleeperId:id,
+                     actual: (live.pts && live.pts[id]!=null) ? Number(live.pts[id]) : null, slot: (live.slotOf && live.slotOf[id]) || null};
+      if(sp && sp.p==='DST'){ entries.push({...dstEntry(sp.t, lg), ...extra}); continue; }
+      const proj = findProjection(nn, sp?.t);
+      entries.push(proj ? entryFrom(proj, lg, extra) : stubEntry(name, sp?.p, sp?.t, sp?.i, extra));
+    }
+    return {entries, notes, current: live.starters.length ? 'sleeper' : null};
+  }
+  if(lg.platform==='espn'){
+    if(!live) return {entries, notes:[lg.leagueId ? (lg.myTeamId ? 'Refresh scores to load this roster from ESPN.' : 'Tap your team on the matchup card to load this roster.') : 'Add the ESPN league ID in Settings.'], current:null};
+    const ESPN_TO_SLOT = {'RB/WR':'FLEX','WR/TE':'FLEX','OP':'SFLEX','BN':null,'IR':null};
+    for(const r of live.entries){
+      const extra = {starter:r.starter, taxi:false, ir:r.ir, espnSlot:r.slot,
+                     actual: r.pts!=null ? Number(r.pts) : null, slot: ESPN_TO_SLOT[r.slot]!==undefined ? ESPN_TO_SLOT[r.slot] : (r.slot||null)};
+      if(r.pos==='DST'){ const t = r.team || teamAbbr(r.name); if(t){ entries.push({...dstEntry(t, lg), ...extra}); continue; } }
+      const nn = normName(r.name); const sp = sleeperPlayer(nn, r.team);
+      const proj = findProjection(nn, r.team || sp?.t);
+      entries.push(proj ? entryFrom(proj, lg, extra) : stubEntry(r.name, r.pos||sp?.p, r.team||sp?.t, sp?.i, extra));
+    }
+    return {entries, notes, current: entries.some(e => e.starter) ? 'espn' : null};
+  }
+  if(lg.platform==='cbs' && live && live.kind==='cbs'){
+    for(const r of live.entries){
+      const extra = {starter:r.starter, taxi:false, ir:false, actual: r.pts!=null?Number(r.pts):null, slot: r.slot||null};
+      if(r.pos==='DST'){ const t = r.team || teamAbbr(r.name); if(t){ entries.push({...dstEntry(t, lg), ...extra}); continue; } }
+      const nn = normName(r.name); const sp = sleeperPlayer(nn, r.team);
+      const proj = findProjection(nn, r.team || sp?.t);
+      entries.push(proj ? entryFrom(proj, lg, extra) : stubEntry(r.name, r.pos||sp?.p, r.team||sp?.t, sp?.i, extra));
+    }
+    return {entries, notes, current:'cbs'};
+  }
+  let anyStar = false;
+  for(const line of lg.roster||[]){
+    const r = parseRosterLine(line); if(!r) continue; anyStar = anyStar || r.starter;
+    if(r.kind==='dst'){ if(!r.team){ notes.push(`Could not read a team from "${line}" — use e.g. "Titans DST".`); continue; } entries.push({...dstEntry(r.team, lg), starter:r.starter}); continue; }
+    const nn = normName(r.name); const sp = sleeperPlayer(nn, r.teamHint);
+    const proj = findProjection(nn, r.teamHint || sp?.t);
+    if(proj) entries.push(entryFrom(proj, lg, {starter:r.starter}));
+    else { if(!sp && state.players) notes.push(`"${r.name}" isn't in the Sleeper player list — check the spelling.`); entries.push(stubEntry(r.name, sp?.p, sp?.t, sp?.i, {starter:r.starter})); }
+  }
+  return {entries, notes, current: anyStar ? 'manual' : null};
+}
+function buildView(lg){
+  const {entries, notes, current} = resolveRoster(lg);
+  const eligible = entries.filter(e => !e.taxi && !e.ir);
+  // Games that started are settled facts: swap in the platform's actual points where we have them
+  // (falling back to NFL box scores for leagues with no platform feed, e.g. CBS TD-only),
+  // and (when the current lineup is known) freeze those players in or out of the lineup.
+  for(const e of eligible){
+    const st = e.team ? state.sbIdx[e.team] : null;
+    e.gs = st ? st.state : (kickedOff(e.tg) ? 'in' : 'pre');
+    if(e.gs!=='pre'){
+      const actual = e.actual!=null ? e.actual : boxActual(e, lg);
+      if(actual!=null){
+        e.pts = actual;
+        e.flags = [...(e.flags||[]).filter(f => !['kicked off','no line','bye','no game this week'].includes(f)), e.gs==='post' ? 'final' : 'live'];
+      } else if(!(e.flags||[]).includes('kicked off')) (e.flags ||= []).push('kicked off');
+    }
+  }
+  let lineup, bench;
+  if(current){
+    const lockedIn = eligible.filter(e => e.starter && e.gs!=='pre');
+    const lockedOut = eligible.filter(e => !e.starter && e.gs!=='pre');
+    const free = eligible.filter(e => e.gs==='pre');
+    const counts = {...lg.lineup}, placed = [], rest = [];
+    for(const e of lockedIn){ const s = e.slot; if(s && counts[s]>0 && (SLOT_ELIG[s]||[]).includes(e.pos)){ counts[s]--; placed.push({slot:s, player:e, locked:true}); } else rest.push(e); }
+    for(const e of rest){ const s = SLOT_ORDER.find(k => counts[k]>0 && SLOT_ELIG[k].includes(e.pos)); if(s) counts[s]--; placed.push({slot:s||e.slot||'?', player:e, locked:true}); }
+    const opt = optimizeLineup(free, counts);
+    lineup = [];
+    for(const s of SLOT_ORDER){
+      const group = [...placed.filter(x => x.slot===s), ...opt.lineup.filter(x => x.slot===s)];
+      const n = lg.lineup[s]||0;
+      group.forEach((x,i) => lineup.push({slot:s, label: n>1 ? s+(i+1) : s, player:x.player, locked:!!x.locked}));
+    }
+    for(const x of placed.filter(x => !SLOT_ORDER.includes(x.slot))) lineup.push({slot:x.slot, label:x.slot, player:x.player, locked:true});
+    for(const e of lockedOut){ e.gap = null; e.gapVs = null; }
+    bench = [...opt.bench, ...lockedOut].sort((a,b) => (b.pts??-1e9)-(a.pts??-1e9));
+  } else {
+    ({lineup, bench} = optimizeLineup(eligible, lg.lineup));
+  }
+  // Slots the optimizer left short still show the roster's own player for the spot (early-week
+  // kickers with nothing priced yet, mostly) — pending, not missing.
+  for(const s of SLOT_ORDER){
+    const want = lg.lineup[s]||0; if(!want) continue;
+    while(lineup.filter(x => x.slot===s && x.player).length < want){
+      let bi = bench.findIndex(e => e.starter && e.pts==null && (!e.gs || e.gs==='pre') && (SLOT_ELIG[s]||[]).includes(e.pos));
+      if(bi<0) bi = bench.findIndex(e => e.pts==null && (!e.gs || e.gs==='pre') && (SLOT_ELIG[s]||[]).includes(e.pos));
+      if(bi<0) break;
+      const e = bench.splice(bi,1)[0];
+      const empty = lineup.find(x => x.slot===s && !x.player);
+      if(empty) empty.player = e;
+      else lineup.push({slot:s, label: want>1 ? s+(lineup.filter(x=>x.slot===s).length+1) : s, player:e, locked:false});
+    }
+  }
+  for(const x of lineup) if(x.player && x.player.pts==null && x.player.gs!=='post')
+    x.player.flags = [...(x.player.flags||[]).filter(f => f!=='no line'), 'lines pending'];
+  const optPts = lineup.reduce((s,x) => s + (x.player?.pts||0), 0);
+  let cur = null;
+  if(current){
+    const cs = eligible.filter(e => e.starter); const curPts = cs.reduce((s,e) => s + (e.pts||0), 0);
+    const optSet = new Set(lineup.filter(x=>x.player).map(x=>x.player.key)), curSet = new Set(cs.map(e=>e.key));
+    const ins = lineup.filter(x => x.player && !curSet.has(x.player.key)).map(x => x.player), outs = cs.filter(e => !optSet.has(e.key));
+    const left = [...outs], pairs = ins.map(p => { let i = left.findIndex(o => o.pos===p.pos); if(i<0) i = left.findIndex(o => ['QB','RB','WR','TE'].includes(o.pos) && ['QB','RB','WR','TE'].includes(p.pos)); if(i<0) i = left.length ? 0 : -1; return {in:p, out: i>=0 ? left.splice(i,1)[0] : null}; });
+    cur = {pts:curPts, ins, outs, pairs, net: optPts-curPts, count: cs.length};
+  }
+  return {league:lg, entries, lineup, bench, optPts, cur, notes, taxi: entries.filter(e=>e.taxi), ir: entries.filter(e=>e.ir)};
+}
+function recompute(){
+  state.teamGame = state.cache ? buildTeamGame(state.cache.games) : {};
+  state.proj = state.cache ? buildProjections(state.cache.store, state.cache.games, state.teamGame, lookupSleeper) : null;
+  if(state.proj) for(const p of Object.values(state.proj)){ p.leaguePts = {}; for(const lg of state.config.leagues) p.leaguePts[lg.id] = scorePlayer(p, lg, state.teamGame); }
+  state.views = {}; for(const lg of state.config.leagues) state.views[lg.id] = buildView(lg);
+  state.rostered = {}; for(const lg of state.config.leagues) for(const e of state.views[lg.id].entries) (state.rostered[e.key] ||= []).push(lg.short||lg.name);
+}
+
+// ============================================================ projected final
+// The stat components a named coverage gap is missing, valued from the Sleeper baseline.
+function sleeperFill(s, lg, gaps){
+  const sp = state.sproj; if(!sp || !sp.by) return null;
+  const id = s.id || sleeperPlayer(normName(s.name||''), s.team)?.id;
+  const st = id != null ? sp.by[id] : null; if(!st) return null;
+  const sc = lg.scoring; let v = 0;
+  for(const g of gaps){
+    if(g==='no pass yds') v += sc.passYd*st.py;
+    else if(g==='no pass TD') v += sc.passTd*st.ptd;
+    else if(g==='no rush yds') v += sc.rushYd*st.ry;
+    else if(g==='no rec yds' || g==='no rec line') v += sc.rec*st.rc + sc.recYd*st.rcy;
+    else if(g==='no TD line') v += sc.rushTd*st.rtd + sc.recTd*st.rctd;
+  }
+  return v || null;
+}
+function sleeperEst(s, lg){
+  const sp = state.sproj; if(!sp || !sp.by) return null;
+  const id = s.id || sleeperPlayer(normName(s.name||''), s.team)?.id;
+  const st = id != null ? sp.by[id] : null; if(!st) return null;
+  if(s.pos==='K') return st.k * (lg.scoring.kMult||1);
+  const sc = lg.scoring;
+  return sc.passYd*st.py + sc.passTd*st.ptd + (sc.int||0)*st.pint + sc.rushYd*st.ry + sc.rushTd*st.rtd
+       + sc.rec*st.rc + sc.recYd*st.rcy + sc.recTd*st.rctd + sc.fumble*st.fl;
+}
+// A hurt starter with no line yet is a coin flip, not a full projection: estimates get
+// probability-weighted by status (Q ~70%, D ~25%, ruled out 0). Book lines are never
+// scaled — once the books post him, the market already priced the risk (and their
+// appearing at all is the "he's playing" signal, so the number rises to full value).
+// Live players are never scaled either: they're on the field.
+const PLAY_ODDS = {Q:.7, D:.25};
+function playWeight(s, gs){
+  if(gs==='in') return 1;
+  const inj = s.inj ?? sleeperPlayer(normName(s.name||''), s.team)?.i;
+  if(!inj) return 1;
+  if(INACTIVE.test(inj)) return 0;
+  const w = PLAY_ODDS[INJ_SHORT[inj]||inj];
+  return w==null ? 1 : w;
+}
+// One chain for what a starter is worth before he plays: the books' lines first, then the
+// platform's own projection (ESPN carries one per player), then Sleeper's stat projections
+// scored under this league's rules. src tells the card what to admit to.
+function projOf(s, lg, gs){
+  if(s.pos==='DST' || /\bd\/?st\b|\bdefense\b/i.test(s.name||'')){
+    const v = dstPoints(lg.scoring.dst, state.teamGame[s.team]);
+    return {v, src: v!=null ? 'book' : null};
+  }
+  const p = findProjection(normName(s.name||''), s.team);
+  const bv = p ? scorePlayer(p, lg, state.teamGame) : null;
+  if(bv!=null){
+    // Partial coverage trap (the Zay Flowers case): books post a lone anytime-TD line on a
+    // questionable player, and that 2-point number would outrank a 14-point reality. Keep
+    // the priced components — the market's number embeds his play odds — and fill only the
+    // stats this league scores that the books haven't priced, from the healthy baseline.
+    const gaps = coverageFlags(p).filter(f => flagMatters(f, lg));
+    const fill = gaps.length ? sleeperFill(s, lg, gaps) : null;
+    if(fill) return {v: bv + fill*playWeight(s, gs), src:'mix'};
+    return {v:bv, src:'book'};
+  }
+  const w = playWeight(s, gs);
+  if(w < 1){
+    // injured, pregame: platforms discount their own numbers unpredictably (ESPN slashes,
+    // Sleeper holds full) — so build the EV ourselves: healthy stat baseline × play odds
+    const ev = sleeperEst(s, lg);
+    if(ev!=null) return {v: ev*w, src:'est'};
+  }
+  if(s.proj!=null && isFinite(s.proj)) return {v:Number(s.proj)*w, src:'est'};
+  const ev = sleeperEst(s, lg);
+  return {v: ev!=null ? ev*w : null, src: ev!=null ? 'est' : null};
+}
+function starterProj(s, lg, gs){ return projOf(s, lg, gs).v; }
+// points so far + every 'pre' starter's projection + the upside still on the table for 'in' starters.
+// 'post' and bye starters contribute only what they already scored.
+function projectedFinal(side, lg){
+  if(!side || !state.proj || !(side.starters||[]).length) return null;
+  let total = Number(side.points)||0, pending = 0, resolved = 0;
+  for(const s of side.starters){
+    const st = s.team ? state.sbIdx[s.team] : null;
+    const gs = st ? st.state : null;
+    if(gs!=='pre' && gs!=='in') continue;
+    pending++;
+    const pr = starterProj(s, lg, gs);
+    if(pr==null) continue;
+    resolved++;
+    const pts = Number(s.pts)||0;
+    total += gs==='pre' ? pr : Math.max(pts, pr) - pts;
+  }
+  if(resolved < pending/2) return null;     // lines cover too few of the remaining starters — keep the platform's own number
+  return total;
+}
+// Starters still to play, split by how their remaining points are sourced:
+// est = platform/Sleeper estimate stands in for a missing line; miss = no source at all.
+function pendingCounts(side, lg){
+  let est = 0, miss = 0;
+  for(const s of (side?.starters)||[]){
+    const st = s.team ? state.sbIdx[s.team] : null;
+    const gs = st ? st.state : null;
+    if(gs!=='pre' && gs!=='in') continue;
+    const {src} = projOf(s, lg, gs);
+    if(src==='est' || src==='mix') est++; else if(!src) miss++;
+  }
+  return {est, miss};
+}
+// Rough win odds from the same machinery: each side's final ≈ projected final, spread by what's
+// still on the field (sd per pending starter = 75% of his remaining projection, floor 3).
+// Logistic approximation of the normal CDF. A read on the matchup, not a betting price.
+function winProb(c, lg){
+  if(!c.me || !c.opp || !lg || !state.proj) return null;
+  const me = c.me.projected ?? (Number(c.me.points)||0), op = c.opp.projected ?? (Number(c.opp.points)||0);
+  let v = 0, pending = 0;
+  for(const side of [c.me, c.opp]){
+    for(const s of side.starters||[]){
+      const st = s.team ? state.sbIdx[s.team] : null;
+      const gs = st ? st.state : null;
+      if(gs!=='pre' && gs!=='in') continue;
+      pending++;
+      const pr = starterProj(s, lg, gs);
+      const rem = pr==null ? 6 : gs==='pre' ? pr : Math.max(pr - (Number(s.pts)||0), 0);
+      const sd = Math.max(3, .75*rem);
+      v += sd*sd;
+    }
+  }
+  if(!pending || !(v>0)) return me===op ? .5 : me>op ? 1 : 0;
+  return 1/(1+Math.exp(-1.702*(me-op)/Math.sqrt(v)));
+}
+// CBS has no score feed, so the "you" side of that card is the sum of your starters as the NFL
+// box scores settle them; once every starter is final the number is stored so the record works.
+function cbsAutoScore(c){
+  c.auto = null;
+  const v = state.views[c.id]; if(!v) return;
+  const cs = v.entries.filter(e => e.starter && !e.taxi && !e.ir); if(!cs.length) return;
+  let pts=0, proj=0, live=false, done=Object.keys(state.sbIdx).length>0;
+  for(const e of cs){
+    const settled = e.gs!=='pre' && (e.flags||[]).some(f => f==='final' || f==='live');
+    if(settled) pts += e.pts||0;
+    if(settled || e.gs==='pre') proj += e.pts||0;
+    if(e.gs==='in') live = true;
+    const noGame = !e.team || (!state.sbIdx[e.team] && !e.tg);
+    if(e.gs!=='post' && !noGame) done = false;
+  }
+  c.auto = {pts, proj, live, done};
+  if(done && (state.cbs[c.week]?.me == null)){
+    state.cbs[c.week] = {...(state.cbs[c.week]||{}), me: Math.round(pts*10)/10};
+    saveJSON(LS.cbs, state.cbs);
+    c.scores = state.cbs[c.week];
+  }
+}
+// With the live CBS link on, both finals come from CBS itself: once every starter on both sides
+// is done, store the pair so cbsRecord() keeps working across weeks.
+function cbsPersistLive(c){
+  const started = Object.keys(state.sbIdx).length>0;
+  const meDone = (c.me.starters||[]).length>0 && leftCount(c.me.starters, state.sbIdx).left===0;
+  const oppDone = !c.opp || !(c.opp.starters||[]).length || leftCount(c.opp.starters, state.sbIdx).left===0;
+  if(!started || !meDone || !oppDone) return;
+  const cur = state.cbs[c.week]||{};
+  if(cur.me!=null && cur.opp!=null) return;
+  state.cbs[c.week] = {me: cur.me ?? Math.round(c.me.points*10)/10,
+                       opp: cur.opp ?? (c.opp ? Math.round(c.opp.points*10)/10 : null)};
+  saveJSON(LS.cbs, state.cbs);
+  c.scores = state.cbs[c.week];
+}
+function applyProjectedFinals(){
+  for(const c of state.cards){
+    if(c.kind==='cbs'){
+      if(c.me){
+        const lg = league(c.id);
+        for(const side of [c.me, c.opp]){
+          if(!side) continue;
+          if(side.projPlatform===undefined) side.projPlatform = side.projected ?? null;
+          const p = lg ? projectedFinal(side, lg) : null;
+          side.projected = p!=null ? p : side.projPlatform;
+        }
+        cbsPersistLive(c);
+      } else cbsAutoScore(c);
+      continue;
+    }
+    if(c.kind!=='league' || c.error || c.pick) continue;
+    const lg = league(c.id); if(!lg) continue;
+    for(const side of [c.me, c.opp]){
+      if(!side) continue;
+      if(side.projPlatform===undefined) side.projPlatform = side.projected ?? null;
+      const p = projectedFinal(side, lg);
+      side.projected = p!=null ? p : side.projPlatform;
+    }
+  }
+}
+
+// ============================================================ rendering — header and tabs
+function renderStatus(){
+  const el = $('#status'); if(!el) return;
+  el.classList.toggle('err', !!state.error);
+  if(state.error && !state.busy){ el.textContent = state.error; }
+  else {
+    const parts = [];
+    const wk = state.week || state.autoWeek;
+    if(wk) parts.push(`Week ${wk}${state.season?', '+state.season:''}`);
+    if(state.busy) parts.push(state.busyMsg||'Working…');
+    else if(state.at) parts.push(`updated ${ago(state.at)}${state.week && state.week!==state.autoWeek ? ', viewing another week' : ''}`);
+    if(state.cache){ const d=new Date(state.cache.at); parts.push(`lines pulled ${d.toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'})} for ${Object.keys(state.cache.games).length} games`); }
+    else parts.push('no lines loaded');
+    if(state.credits) parts.push(`${state.credits.remaining.toLocaleString()} Odds API credits left`);
+    el.textContent = parts.join('. ') + '.';
+  }
+  const wk = state.week || state.autoWeek;
+  $('#wk').textContent = wk ? `Week ${wk}` : 'Week';
+  $('#btnPull').disabled = state.busy; $('#btnScores').disabled = state.busy;
+  $('#btnScores').textContent = state.busy ? 'Refreshing…' : 'Refresh scores';
+}
+function renderTabs(){
+  const tabs = [{id:'week', label:'Week'}, ...state.config.leagues.map(l => ({id:l.id, label:l.short||l.name})),
+                {id:'settings', label:'Settings', right:true}];
+  if(!state.tab || !tabs.some(t=>t.id===state.tab)) state.tab = 'week';
+  $('#tabs').innerHTML = tabs.map(t => `<button class="tab${t.id===state.tab?' active':''}${t.right?' right':''}" data-tab="${esc(t.id)}">${esc(t.label)}</button>`).join('');
+  $('#tabs').querySelectorAll('.tab').forEach(b => b.onclick = () => { state.tab=b.dataset.tab; localStorage.setItem(LS.tab, state.tab); render(); });
+}
+function render(){
+  renderStatus(); renderTabs();
+  const m = $('#main'); const t = state.tab;
+  // A refresh should never move the reader: remember which deck card he's on, his scroll,
+  // and any bench he toggled — and never rebuild Settings under a field he's typing in.
+  const same = m.dataset.tab === t;
+  const oldDeck = m.querySelector('.cards');
+  if(oldDeck && m.dataset.tab==='week') state.deckX = oldDeck.scrollLeft;
+  const winY = window.scrollY;
+  const benches = same ? [...m.querySelectorAll('details.benchd')].map(d => d.open) : null;
+  if(t==='settings' && same && m.contains(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+  m.dataset.tab = t;
+  m.classList.toggle('wide', t!=='week');
+  if(t==='week') m.innerHTML = renderWeek();
+  else if(t==='settings') m.innerHTML = renderSettings();
+  else m.innerHTML = renderLeagueTab(t);
+  bind();
+  if(t==='week' && state.deckX){ const deck = m.querySelector('.cards'); if(deck) deck.scrollLeft = state.deckX; }
+  if(benches){ const nb = [...m.querySelectorAll('details.benchd')]; benches.forEach((o,i) => { if(nb[i]) nb[i].open = o; }); }
+  if(same && winY) window.scrollTo(0, winY);
+}
+
+// ============================================================ rendering — matchup cards
+// App-style matchup layout: score strip up top, my starters lined up against the opponent's
+// row by row with the slot in the middle, bench underneath.
+// Sleeper's public CDN has a photo for every player id and a logo for every team —
+// that one source covers all three platforms once a name resolves to a sleeper id.
+function headshot(p){
+  if(p.pos==='DST' || /\bd\/?st\b|\bdefense\b/i.test(p.name||'')){
+    const t = p.team || teamAbbr(p.name||'');
+    if(t) return `<img class="hs lg" src="https://sleepercdn.com/images/team_logos/nfl/${esc(String(t).toLowerCase())}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
+  } else {
+    const id = p.id || sleeperPlayer(normName(p.name||''), p.team)?.id;
+    if(id && /^\d+$/.test(String(id))) return `<img class="hs" src="https://sleepercdn.com/content/nfl/players/${esc(id)}.jpg" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
+  }
+  return `<span class="hs ph"></span>`;
+}
+function duelCell(p, right, lg){
+  if(!p) return right ? `<td class="pts op"></td><td class="pl op"></td>` : `<td class="pl"></td><td class="pts"></td>`;
+  const st = p.team ? state.sbIdx[p.team] : null; const gl = gameLine(st?.game, p.team);
+  const gs = st ? st.state : null;
+  // one glance = one state: dim name + italic projection (or —) before kickoff,
+  // gold while the game runs, bright roman once the points are banked
+  const waiting = gs!=='in' && gs!=='post' && !(p.pts>0);
+  let val = p.pts, cls = p.pts ? '' : ' zero';
+  if(gs==='in') cls += ' lv';
+  if(waiting){
+    const pr = lg && state.proj ? starterProj(p, lg, gs) : null;
+    if(pr!=null){ val = pr; cls = ' pp'; } else { val = null; cls = ' zero'; }
+  }
+  const info = `<div class="pw">${headshot(p)}<div class="pt"><div class="n">${esc(p.name)}</div><div class="g ${gl.cls}">${esc(p.team||'')} ${esc(gl.text)}</div></div></div>`;
+  const pts = `<td class="pts${right?' op':''}${cls}">${fmt(val)}</td>`;
+  const pl = `<td class="pl${right?' op':''}${waiting?' wait':''}">${info}</td>`;
+  return right ? pts + pl : pl + pts;
+}
+function duelRows(A, B, lg){
+  const n = Math.max(A?.length||0, B?.length||0); let rows='';
+  for(let i=0;i<n;i++){ const a = A?.[i], b = B?.[i];
+    rows += `<tr>${duelCell(a,false,lg)}<td class="slot">${esc(a?.slot||b?.slot||'')}</td>${duelCell(b,true,lg)}</tr>`; }
+  return rows;
+}
+function matchupHTML(c, status){
+  const lg = league(c.id);
+  const fin = status.cls==='final' || c.winner==='HOME' || c.winner==='AWAY';
+  const useProj = !fin && (c.me?.projected!=null || c.opp?.projected!=null);
+  const wp = useProj ? winProb(c, lg) : null;
+  const wpTxt = wp==null ? '' : ` · win ${wp>0.99?'>99':wp<0.01?'<1':Math.round(wp*100)}%`;
+  const pc = {est:0, miss:0};
+  if(!fin && lg && state.proj) for(const s of [c.me, c.opp]){ const x = pendingCounts(s, lg); pc.est += x.est; pc.miss += x.miss; }
+  const missTxt = pc.est || pc.miss ? ` · <span class="warn">${[pc.est ? pc.est+' est.' : '', pc.miss ? pc.miss+' w/o lines' : ''].filter(Boolean).join(', ')}</span>` : '';
+  const scls = (s,o) => { if(!s || !o) return '';
+    if(fin) return s.points>o.points ? 'won' : s.points<o.points ? 'lost' : '';
+    return s.points>=o.points ? 'ahead' : 'behind'; };
+  const tm = (s,op) => `<div class="tm${op?' op':''}">${s ? `${s.avatar?`<img class="tav" src="${esc(s.avatar)}" alt="" loading="lazy" onerror="this.remove()">`:''}<div class="tmt"><div class="nm">${esc(s.name)}</div><div class="meta">${esc(s.record||'')}${s.owner?' '+esc(s.owner):''}</div></div>` : `<div class="tmt"><div class="nm muted">No opponent</div><div class="meta">this week</div></div>`}</div>`;
+  const sub = s => { if(!s || !(s.starters||[]).length) return '';
+    const lc = leftCount(s.starters, state.sbIdx);
+    return lc.left===0 ? 'done' : `${lc.left} left${lc.live?`, ${lc.live} live`:''}`; };
+  let h = `<div class="vs">${tm(c.me,false)}<div class="mid"><div class="bigs"><span class="sc ${scls(c.me,c.opp)}">${fmt(c.me.points)}</span><span class="dash">–</span><span class="sc ${scls(c.opp,c.me)}">${c.opp?fmt(c.opp.points):'—'}</span></div>${useProj?`<div class="now">proj ${fmt(c.me.projected??c.me.points)} – ${c.opp?fmt(c.opp.projected??c.opp.points):'—'}${wpTxt}${missTxt}</div>`:''}</div>${tm(c.opp,true)}</div>`;
+  if(wp!=null) h += `<div class="wpbar" title="win odds"><i style="width:${Math.round(wp*100)}%"></i></div>`;
+  h += `<div class="subvs"><span>${sub(c.me)}</span><span>${sub(c.opp)}</span></div>`;
+  h += `<table class="duel"><tbody>${duelRows(c.me.starters||[], c.opp?.starters||[], lg)}</tbody></table>`;
+  const bn = c.me.bench||[], bo = c.opp?.bench||[];
+  if(bn.length || bo.length) h += `<details class="benchd"${window.innerWidth>=700?' open':''}><summary>Bench</summary><table class="duel"><tbody>${duelRows(bn, bo, lg)}</tbody></table></details>`;
+  return h;
+}
+const ACCENT = {sleeper:'#a78bfa', espn:'#f87171', cbs:'#60a5fa'};
+const accStyle = c => { const a = ACCENT[c.kind==='cbs' ? 'cbs' : (league(c.id)?.platform||'').toLowerCase()]; return a ? ` style="--acc:${a}"` : ''; };
+function cbsRecord(lg){
+  const week = state.week || state.autoWeek || 1; let w=0,l=0,t=0;
+  for(const [k,s] of Object.entries(state.cbs)){ if(Number(k)>=week || s.me==null || s.opp==null) continue; if(s.me>s.opp) w++; else if(s.me<s.opp) l++; else t++; }
+  return `${w}-${l}${t?'-'+t:''}`;
+}
+function renderCard(c){
+  if(c.kind==='league'){
+    let body='', pill='';
+    if(c.error){ body = `<p class="note err">${esc(c.error)}</p>`; pill = `<span class="pill err">ERROR</span>`; }
+    else if(c.pick) body = `<p class="note">Which team is yours?</p><div class="pick">${c.pick.map(t => `<button class="small" data-pick="${t.id}" data-lgid="${esc(c.id)}">${esc(t.name)}${t.owner?` <span class="muted">${esc(t.owner)}</span>`:''}</button>`).join('')}</div>`;
+    else { const status = cardStatus([c.me, c.opp], state.sbIdx);
+      pill = status.label ? `<span class="pill ${status.cls}">${status.label}</span>` : (c.bye ? `<span class="pill">BYE</span>` : '');
+      body = matchupHTML(c, status); }
+    return `<article class="card"${accStyle(c)}><div class="head"><h2>${esc(c.name)}</h2><span class="plat">${esc(c.platform)}</span>${pill}</div>${body}</article>`;
+  }
+  if(c.kind==='cbs'){
+    if(c.me){
+      const status = cardStatus([c.me, c.opp], state.sbIdx);
+      const pill = status.label ? `<span class="pill ${status.cls}">${status.label}</span>` : '';
+      return `<article class="card cbs"${accStyle(c)}><div class="head"><h2>${esc(c.name)}</h2><span class="plat">CBS</span>${pill}</div>`
+        + (c.stale ? `<p class="note"><span class="warn">CBS still shows week ${esc(c.stale)}</span> — last week's points are hidden until CBS rolls over (midweek). Below is week ${esc(c.week)} as projected.</p>` : '')
+        + matchupHTML(c, status)
+        + `<div class="row">${c.url?`<a href="${esc(c.url)}" target="_blank" rel="noopener">Open CBS</a>`:''}<span>Scores and rosters sync live from CBS.</span></div></article>`;
+    }
+    const s = c.scores||{}, a = c.auto;
+    const me = s.me!=null ? s.me : a ? a.pts : null;
+    const both = me!=null && s.opp!=null;
+    const meMeta = a ? (a.done ? 'you, final' : a.live ? 'you, live from the box scores' : 'you, from the box scores') : 'you';
+    return `<article class="card cbs"${accStyle(c)}><div class="head"><h2>${esc(c.name)}</h2><span class="plat">CBS</span><span class="pill" id="cbsRec">${cbsRecord()}</span></div>
+      ${c.liveErr?`<p class="note"><span class="warn">CBS live link down</span> — scores from the NFL box instead. <span class="dim">${esc(String(c.liveErr).slice(0,80))}</span></p>`:''}
+      <div class="side ${both?(me>s.opp?'ahead':me<s.opp?'behind':''):''}"><div class="who"><div class="nm">${esc(c.myTeam)}</div><div class="meta">${meMeta}</div></div><div class="left"></div><div><div class="score">${fmt(me??0)}</div>${a && !a.done ? `<div class="proj">proj ${fmt(a.proj)}</div>` : ''}</div></div>
+      <div class="side ${both?(s.opp>me?'ahead':s.opp<me?'behind':''):''}"><div class="who"><div class="nm">${esc(c.opp||'Opponent')}</div><div class="meta">${c.opp?'this week':'add the schedule in Settings'}</div></div><div class="left"></div><input type="number" inputmode="decimal" step="0.5" placeholder="0" data-cbs="opp" value="${s.opp??''}" aria-label="Opponent score"></div>
+      <div class="row">${c.url?`<a href="${esc(c.url)}" target="_blank" rel="noopener">Open CBS</a>`:''}<span>Your score adds itself up from the NFL box scores; type the opponent's from the CBS page.</span></div></article>`;
+  }
+  return '';
+}
+function renderWeek(){
+  if(!state.cards.length) return `<div class="cards"><article class="card"><p class="note">Nothing loaded yet. Tap <b>Refresh scores</b>. Sleeper works as is; the ESPN card needs the worker URL and league ID in Settings.</p></article></div>`;
+  let strip = '';
+  if(state.cache){
+    // my starters and my opponents' starters by team, deduped across leagues — a started
+    // game's tile shows everyone with a stake in it (mine wins if a player is somehow both)
+    const mine = {}, opps = {}, seenMine = new Set();
+    const cardAcc = c => ACCENT[c.kind==='cbs' ? 'cbs' : (league(c.id)?.platform||'').toLowerCase()] || 'inherit';
+    for(const c of state.cards){
+      if(c.kind!=='league' && c.kind!=='cbs') continue;
+      const acc = cardAcc(c);
+      for(const s of (c.me && c.me.starters)||[]){
+        if(!s.team || !s.name) continue;
+        const k = normName(s.name)+'|'+s.team; if(seenMine.has(k)) continue; seenMine.add(k);
+        (mine[s.team] ||= []).push({n: s.name.split(' ').pop(), a: acc});
+      }
+    }
+    for(const c of state.cards){
+      if(c.kind!=='league' && c.kind!=='cbs') continue;
+      const acc = cardAcc(c);
+      for(const s of (c.opp && c.opp.starters)||[]){
+        if(!s.team || !s.name) continue;
+        const k = normName(s.name)+'|'+s.team; if(seenMine.has(k)) continue; seenMine.add(k);
+        (opps[s.team] ||= []).push({n: s.name.split(' ').pop(), a: acc});
+      }
+    }
+    const games = Object.values(state.cache.games).sort((x,y) => Date.parse(x.commence)-Date.parse(y.commence));
+    strip = `<div class="games">` + games.map(g => {
+      const d = new Date(g.commence);
+      const st = state.sbIdx[g.home] || state.sbIdx[g.away]; const sg = st && st.game;
+      // pregame: kickoff / market / implieds — started: clock / live score / my starters in it
+      let l1 = d.toLocaleString('en-US',{weekday:'short',hour:'numeric'});
+      let l2 = `${g.spreadHome!=null?(g.home+' '+(g.spreadHome>0?'+':'')+g.spreadHome):'—'} , o/u ${fmt(g.total,1)}`;
+      let l3 = `${g.away} ${fmt(g.implied[g.away],1)} , ${g.home} ${fmt(g.implied[g.home],1)}`;
+      if(sg && st.state!=='pre'){
+        const h = sg.teams.find(t=>t.abbr===g.home), a = sg.teams.find(t=>t.abbr===g.away);
+        const score = h && a ? `${a.abbr} ${a.score} – ${h.abbr} ${h.score}` : '';
+        const my = [...(mine[g.away]||[]), ...(mine[g.home]||[])];
+        const op = [...(opps[g.away]||[]), ...(opps[g.home]||[])];
+        const seg = (label, arr) => `${label} ${arr.slice(0,3).map(x => `<span style="color:${x.a}">${esc(x.n)}</span>`).join(', ')}${arr.length>3 ? ' +'+(arr.length-3) : ''}`;
+        l1 = st.state==='in' ? `<span class="warn">${esc(sg.detail||'live')}</span>` : 'Final';
+        l2 = `<b>${esc(score)}</b>`;
+        l3 = my.length || op.length ? [my.length?seg('yours:',my):'', op.length?seg('opp:',op):''].filter(Boolean).join(' · ') : '—';
+      }
+      return `<div class="game"><b>${g.away} @ ${g.home}</b> ${l1}${g.stale?' <span class="tag">earlier pull</span>':''}<br>${l2}<br>${l3}</div>`;
+    }).join('') + `</div>`;
+  }
+  return `<div class="cards">${state.cards.map(renderCard).join('')}</div>` + strip
+    + `<p class="foot">Projected final = points so far + every starter still to play, at the Vegas-line projection. Pull lines to fill it in. A starter the books haven't priced is estimated from the platform's or Sleeper's projections and counted as "est." on the card — actual points always win. Win % is a rough read on the spread of remaining outcomes, not a betting price.</p>`;
+}
+
+// ============================================================ rendering — league start/sit
+function oppCell(tg){ if(!tg) return '—'; return (tg.home?'v ':'@ ')+tg.opp; }
+function playerCell(e){
+  const tags = []; if(e.pos) tags.push(`<span class="tag pos">${esc(e.pos)}</span>`);
+  const flags = e.flags||[];
+  // several missing-market flags on one player collapse to one tag (detail on hover);
+  // the tab banner already totals them up
+  const detail = flags.filter(f => /^no /.test(f) && f!=='no line' && f!=='no game this week');
+  for(const f of flags){
+    if(detail.length>1 && detail.includes(f)) continue;
+    const cls = /^(Q|D|OUT|IR|PUP|SUS|NA|COV|DNR)$/.test(f) ? 'inj' : 'warn'; tags.push(`<span class="tag ${cls}">${esc(f)}</span>`);
+  }
+  if(detail.length>1) tags.push(`<span class="tag warn" title="${esc(detail.join(', '))}">partial</span>`);
+  return `<td class="name">${esc(e.name)}${tags.length?' '+tags.join(''):''}</td>`;
+}
+function statCells(e){
+  const s=e.stats||{};
+  if(e.pos==='QB') return `<td class="num">${fmt(s.passYds,0)} / ${fmt(s.passTd,2)}</td><td class="num">${fmt(s.rushYds,0)}</td><td class="num">—</td>`;
+  if(e.pos==='K') return `<td class="num">—</td><td class="num">—</td><td class="num">${s.kick!=null?fmt(s.kick,1)+' kick':'—'}</td>`;
+  if(e.pos==='DST') return `<td class="num">—</td><td class="num">—</td><td class="num">${e.tg&&e.tg.oppImplied!=null?'opp '+fmt(e.tg.oppImplied,1):'—'}</td>`;
+  return `<td class="num">—</td><td class="num">${fmt(s.rushYds,0)}</td><td class="num">${s.rec!=null?fmt(s.rec,1)+' / ':''}${fmt(s.recYds,0)}</td>`;
+}
+const STAT_HEAD = `<th class="num">Pass yds / TD</th><th class="num">Rush yds</th><th class="num">Rec / yds</th><th class="num">TD%</th><th class="num">xTD</th>`;
+function statRow(e){ const s=e.stats||{}; return statCells(e)+`<td class="num">${pct(s.pAtd)}</td><td class="num">${fmt(s.xTd,2)}</td>`; }
+function rowClass(e){ return e.pts===0 || (e.flags||[]).some(f=>/^(OUT|IR|PUP|SUS|bye)$/.test(f)) ? 'zero' : ''; }
+
+// Free agents: every projected player the league hasn't rostered, scored under this league's rules.
+// The start/sit read compares each FA to the weakest eligible starter who hasn't kicked off.
+function faGap(v, p, pts){
+  let low = null;
+  for(const x of v.lineup||[]){ const e = x.player;
+    if(!e || e.pts==null) continue;
+    if(e.gs && e.gs!=='pre') continue;
+    if(!((SLOT_ELIG[x.slot]||[]).includes(p.pos))) continue;
+    if(low==null || e.pts<low.pts) low = e; }
+  return low ? {gap: pts-low.pts, vs: low.name} : null;
+}
+function faSection(id, v){
+  if(!state.proj) return `<p class="muted">Pull lines to build the waiver pool.</p>`;
+  const lg = league(id);
+  const mine = new Set(v.entries.map(e => e.key));
+  const lr = state.lgRost[id];
+  const taken = p => mine.has(p.key) || (lr && (lr.nt.has(p.key+'|'+(p.team||'')) || lr.n.has(p.key)));
+  // a game that's underway is no pickup — the projection is already part-spent
+  const started = t => { const st = t ? state.sbIdx[t] : null; return st ? st.state!=='pre' : kickedOff(t ? state.teamGame[t] : null); };
+  const pool = Object.values(state.proj).filter(p => !taken(p) && !started(p.team))
+    .map(p => ({p, pts: p.leaguePts[id]})).filter(x => x.pts!=null);
+  // DST streams: every team with a game this week, scored under this league's DST rule
+  if((lg.lineup.DST||0) > 0){
+    const dstMine = new Set(v.entries.filter(e => e.pos==='DST' && e.team).map(e => e.team));
+    for(const [team, tg] of Object.entries(state.teamGame)){
+      if(dstMine.has(team) || (lr && lr.dst.has(team)) || started(team)) continue;
+      const pts = dstPoints(lg.scoring.dst, tg);
+      if(pts!=null) pool.push({p:{key:'dst:'+team, name:(TEAMS.find(t=>t[1]===team)||[team])[0], pos:'DST', team, inj:null}, pts});
+    }
+  }
+  const ORDER = ['QB','RB','WR','TE','K','DST'].filter(pos =>
+    pos==='DST' ? (lg.lineup.DST||0)>0
+                : Object.keys(lg.lineup).some(s => (lg.lineup[s]||0)>0 && (SLOT_ELIG[s]||[]).includes(pos)));
+  const top = ORDER.flatMap(pos => pool.filter(x => x.p.pos===pos).sort((a,b) => b.pts-a.pts).slice(0,3));
+  if(!top.length) return `<p class="muted">Nobody projectable is left on the wire.</p>`;
+  let last = null;
+  const rows = top.map(({p,pts}) => {
+    const g = faGap(v, p, pts); const add = !!g && g.gap>0.05;
+    const tg = p.team ? state.teamGame[p.team] : null;
+    const cls = [last!==null && p.pos!==last ? 'grp' : '', p.inj&&INACTIVE.test(p.inj) ? 'zero' : ''].filter(Boolean).join(' ');
+    last = p.pos;
+    return `<tr${cls?` class="${cls}"`:''}><td class="name">${esc(p.name)}${p.inj?` <span class="tag inj">${esc(INJ_SHORT[p.inj]||p.inj)}</span>`:''}${add?' <span class="tag on">ADD?</span>':''}</td><td>${esc(p.pos)}${p.posGuess?'?':''}</td><td>${esc(p.team||'?')}</td><td>${oppCell(tg)}</td><td class="num proj">${fmt(pts)}</td><td class="num"><span class="gap${add?' close':''}">${g?signed(g.gap)+' vs '+esc(g.vs):'—'}</span></td></tr>`;
+  }).join('');
+  return `<p class="muted">Top 3 per position by projected points under ${esc(lg.name)} scoring${ORDER.includes('DST')?'; DST rows are streams priced from the implied totals':''}.</p>`
+    + (lr ? '' : `<p class="muted">League-wide rosters aren't available for this league yet, so some of these may already be owned.</p>`)
+    + `<div class="tbl"><table><thead><tr><th>Player</th><th>Pos</th><th>Team</th><th>Opp</th><th class="num">Proj</th><th class="num">vs. weakest starter</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function renderLeagueTab(id){
+  const lg = league(id); if(!lg) return '';
+  const card = state.cards.find(c => c.id===id);
+  let html = `<div class="cards">${card ? renderCard(card) : `<article class="card"><p class="note">Tap Refresh scores to load this matchup.</p></article>`}</div>`;
+  html += `<h2>Start / sit</h2>`;
+  if(!state.cache) return html + emptyState();
+  const v = state.views[id];
+  if(!v || !v.entries.length) return html + `<div class="empty"><p><b>No roster for ${esc(lg.name)} yet.</b></p><p>${lg.platform==='cbs' ? 'Paste it in Settings, one player per line, with * before your current starters.' : 'Refresh scores to pull it from '+(PLATFORM[lg.platform]||'the platform')+'.'}</p>${(v?.notes||[]).map(n=>`<p class="warn">${esc(n)}</p>`).join('')}</div>`;
+  let head = `<div class="lede"><div><p><b>Optimal lineup projects ${fmt(v.optPts)} pts</b> under ${esc(lg.name)} scoring.</p>`;
+  if(v.cur){
+    if(v.cur.net > 0.05) head += `<p>Your current lineup projects ${fmt(v.cur.pts)}. ${v.cur.ins.length} change${v.cur.ins.length===1?'':'s'} add <span class="up">${signed(v.cur.net)}</span>.</p><ul class="swaps">`
+      + v.cur.pairs.map(x => `<li>Start <b>${esc(x.in.name)}</b> (${fmt(x.in.pts)})${x.out?` over <b>${esc(x.out.name)}</b> (${fmt(x.out.pts)})`:''}</li>`).join('') + '</ul>';
+    else head += `<p class="up">Your current lineup already matches the optimal one.</p>`;
+  } else if(lg.platform==='cbs') head += `<p class="muted">Put * before your current starters in Settings to see swap suggestions.</p>`;
+  head += `</div><div><button class="small" data-copy="${esc(id)}">Copy lineup as text</button></div></div>`;
+  const pend = v.lineup.filter(x => x.player && x.player.gs!=='post' && x.player.pts==null).length;
+  const part = v.lineup.filter(x => x.player && x.player.pts!=null && x.player.gs==='pre' && (x.player.flags||[]).some(f => f!=='no game this week' && /^no /.test(f))).length;
+  if(pend || part) head += `<p class="warn">Lines incomplete: ${pend?pend+' starter'+(pend===1?'':'s')+' without lines':''}${pend&&part?', ':''}${part?part+' partially priced':''} — projected totals run low until the books post more.</p>`;
+  if(v.notes.length) head += v.notes.map(n => `<p class="warn">${esc(n)}</p>`).join('');
+  const rows = v.lineup.map(x => {
+    if(!x.player) return `<tr><td class="slot">${x.label}</td><td class="name muted">No eligible player</td><td></td><td></td><td class="num">—</td><td class="num proj">—</td>${STAT_HEAD.replace(/<th[^>]*>.*?<\/th>/g,'<td class="num">—</td>')}</tr>`;
+    const e = x.player;
+    return `<tr class="${rowClass(e)}"><td class="slot">${x.label}</td>${playerCell(e)}<td>${esc(e.team||'')}</td><td>${oppCell(e.tg)}</td><td class="num proj">${fmt(e.pts)}</td>${statRow(e)}</tr>`;
+  }).join('');
+  html += head + `<div class="tbl"><table><thead><tr><th>Slot</th><th>Player</th><th>Team</th><th>Opp</th><th class="num">Proj</th>${STAT_HEAD}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  html += `<h2>Bench</h2>`;
+  if(!v.bench.length) html += `<p class="muted">Nothing on the bench.</p>`;
+  else html += `<div class="tbl"><table><thead><tr><th>Player</th><th>Team</th><th>Opp</th><th class="num">Proj</th><th class="num">vs. lowest starter</th>${STAT_HEAD}</tr></thead><tbody>` +
+    v.bench.map(e => `<tr class="${rowClass(e)}${e.gap!=null && e.gap>-1.5?' close':''}">${playerCell(e)}<td>${esc(e.team||'')}</td><td>${oppCell(e.tg)}</td><td class="num proj">${fmt(e.pts)}</td><td class="num"><span class="gap${e.gap!=null&&e.gap>-1.5?' close':''}">${e.gap!=null?signed(e.gap)+' vs '+esc(e.gapVs):'—'}</span></td>${statRow(e)}</tr>`).join('') + `</tbody></table></div>`;
+  if(v.taxi.length) html += `<h3>Taxi</h3><p class="muted">${v.taxi.map(e=>esc(e.name)).join(', ')}</p>`;
+  if(v.ir.length) html += `<h3>IR</h3><p class="muted">${v.ir.map(e=>esc(e.name)).join(', ')}</p>`;
+  html += `<h2>Waiver wire</h2>` + faSection(id, v);
+  html += `<p class="foot">${esc(lg.note||'')} Projections are market consensus across the books returned: yardage and reception lines shifted by their Over/Under prices, passing-TD and anytime-TD prices converted to expected TDs (Poisson), and each team's TD probabilities scaled down to its implied total to strip the vig. Bench rows within 1.5 pts of a starter are highlighted. DST and any kicker without a kicking-points line are heuristics from implied totals. Once a game starts its players are locked: <b>final</b> rows keep their actual score, <b>live</b> rows show points so far, and swap advice only moves players who haven't kicked off. Leagues without a platform score feed (CBS) settle from the NFL box score — TDs, kicker points, and def/ST return TDs.</p>`;
+  return html;
+}
+function emptyState(){
+  return `<div class="empty"><p><b>No lines loaded yet.</b></p><ol>${workerBase()?'':'<li>Open Settings and add your Cloudflare Worker URL.</li>'}<li>Pull lines. One pull costs about 2 + 8 × games in credits (~130 for a full slate).</li><li>Refresh scores to sync rosters and current starters from Sleeper and ESPN.</li><li>Paste the SJFL roster in Settings.</li></ol></div>`;
+}
+
+// ============================================================ rendering — settings
+function renderSettings(){
+  const c = state.config;
+  const leagueBlocks = c.leagues.map((l,i) => {
+    let inner = '';
+    if(l.platform==='sleeper') inner = `<div class="field"><label>Sleeper league ID</label><input type="text" inputmode="numeric" data-lg="${i}" data-k="leagueId" value="${esc(l.leagueId||'')}"><p class="help">Roster, taxi, and current starters come from the Sleeper API on every refresh.</p></div>`;
+    else if(l.platform==='espn') inner = `<div class="field"><label>ESPN league ID</label><input type="text" inputmode="numeric" data-lg="${i}" data-k="leagueId" value="${esc(l.leagueId||'')}" placeholder="from the league URL: …leagueId=12345678"></div>
+      <div class="field"><label>Season</label><input type="number" data-lg="${i}" data-k="season" value="${esc(l.season||'')}"></div>
+      <p class="help">Your team: ${l.myTeamId ? `#${esc(l.myTeamId)} <button class="small" data-clearteam="${esc(l.id)}">pick again</button>` : 'tap it on the matchup card the first time it loads.'}</p>`;
+    else inner = `<div class="field"><label>CBS league ID</label><input type="text" data-lg="${i}" data-k="leagueId" value="${esc(l.leagueId||'')}" placeholder="the subdomain: https://THIS.football.cbssports.com"><p class="help">With the worker URL set, scores, opponent, record, and roster sync live from CBS. Blank = manual mode.</p></div>
+      <div class="field"><label>Roster (fallback when the CBS link is off)</label><textarea data-lg="${i}" data-k="roster" placeholder="One player per line. Put * before current starters. DST as 'Titans DST'. Add (TEAM) after a name if two players share it.">${esc((l.roster||[]).join('\n'))}</textarea><p class="help">One per line. * marks a current starter. DST as "Titans DST". Add (TEAM) after a name if two players share it.</p></div>
+      <div class="field"><label>My team name</label><input type="text" data-lg="${i}" data-k="myTeam" value="${esc(l.myTeam||'')}"></div>
+      <div class="field"><label>League URL</label><input type="url" data-lg="${i}" data-k="url" value="${esc(l.url||'')}" placeholder="https://….football.cbssports.com/…"></div>
+      <div class="field"><label>Schedule (week: opponent)</label><textarea data-lg="${i}" data-k="schedule">${esc(Object.entries(l.schedule||{}).sort((a,b)=>a[0]-b[0]).map(([w,o])=>`${w}: ${o}`).join('\n'))}</textarea></div>`;
+    return `<div class="panel"><h3>${esc(l.name)} <span class="tag">${esc(PLATFORM[l.platform]||l.platform)}</span></h3>${inner}
+      <p class="help">Scoring: ${Object.entries(l.scoring).map(([k,v])=>k+' '+v).join(', ')}. Lineup: ${Object.entries(l.lineup).filter(([k,v])=>v).map(([k,v])=>v+' '+k).join(', ')}. Edit these in the JSON below.</p></div>`;
+  }).join('');
+  return `<div class="grid">
+    <div class="panel"><h3>Cloudflare Worker</h3>
+      <div class="field"><label>Worker URL</label><input type="url" id="sWorker" value="${esc(c.worker)}" placeholder="https://startline-proxy.….workers.dev"><p class="help">One worker for both feeds: <code>/sports/…</code> adds the Odds API key, <code>/espn/…</code> adds the ESPN cookies. Keys live in the worker's secrets, never on this page.</p></div>
+      <div class="field"><label>Bookmakers (blank = every US book returned)</label><input type="text" id="sBooks" value="${esc(c.odds.books)}" placeholder="draftkings,fanduel,betmgm,espnbet"><p class="help">Odds API bookmaker keys, comma separated. Consensus across more books is steadier.</p></div>
+      <div class="field"><label>Prop markets pulled per game</label><input type="text" id="sMarkets" value="${esc(c.odds.markets)}"><p class="help">Each market costs 1 credit per game. Remove one here if the API stops offering it.</p></div>
+    </div>
+    <div class="panel"><h3>Sleeper &amp; names</h3>
+      <div class="field"><label>Sleeper username</label><input type="text" id="sUser" value="${esc(c.sleeper.username)}"></div>
+      <div class="field"><label>Name aliases (book name → Sleeper name), JSON</label><textarea id="sAliases" style="min-height:70px">${esc(JSON.stringify(c.aliases))}</textarea><p class="help">For a player the books list under a different name than Sleeper does.</p></div>
+      <div class="field"><label>Refresh scores every (seconds, while a starter is playing)</label><input type="number" id="sRefresh" value="${esc(c.refreshSeconds)}" min="20"></div>
+    </div>
+    <div class="panel"><h3>Phone sync</h3>
+      <div class="field"><label>PIN</label><input type="password" id="sPin" autocomplete="off" value="${esc(localStorage.getItem(LS.pin)||'')}" placeholder="4+ characters"><p class="help">Settings are encrypted right here in the browser with this PIN; the worker only ever stores the sealed blob. On the phone: same worker URL, same PIN, then “Load from worker”.</p></div>
+      <div class="actions"><button id="sSyncUp">Save to worker</button><button id="sSyncDown">Load from worker</button></div>
+      <p class="help" id="sSyncMsg">${esc(syncMsg)}</p>
+    </div>
+    ${leagueBlocks}
+    <div class="panel" style="grid-column:1/-1"><h3>Everything, as JSON</h3><textarea class="json" id="sJSON">${esc(JSON.stringify(c, null, 2))}</textarea><p class="help">Scoring, lineup slots, and new leagues live here. Add a league by copying one of the objects. Applying this replaces the fields above.</p>
+      <div class="actions"><button class="primary" id="sSave">Save settings</button><button id="sApplyJSON">Apply JSON</button><button id="sExport">Export config</button><button id="sImport">Import config</button><button id="sClearCache">Clear cached lines</button><button id="sReset">Reset to defaults</button></div>
+      <p class="help" id="sMsg"></p></div>
+  </div>`;
+}
+function saveSettingsForm(){
+  const c = state.config;
+  c.worker = $('#sWorker').value.trim();
+  c.odds.books = $('#sBooks').value.trim(); c.odds.markets = $('#sMarkets').value.trim();
+  c.sleeper.username = $('#sUser').value.trim();
+  c.refreshSeconds = Math.max(20, Number($('#sRefresh').value)||60);
+  try{ c.aliases = JSON.parse($('#sAliases').value||'{}'); }catch(e){ $('#sMsg').textContent='Aliases must be valid JSON'; return; }
+  document.querySelectorAll('[data-lg]').forEach(el => {
+    const l = c.leagues[Number(el.dataset.lg)], k = el.dataset.k; if(!l) return;
+    if(k==='roster') l.roster = el.value.split('\n').map(s=>s.trim()).filter(Boolean);
+    else if(k==='schedule'){ const s={}; for(const line of el.value.split('\n')){ const m = line.match(/^\s*(\d+)\s*[:\-–]\s*(.+?)\s*$/); if(m) s[m[1]]=m[2]; } l.schedule = s; }
+    else if(k==='season') l.season = Number(el.value)||l.season;
+    else l[k] = el.value.trim();
+  });
+  saveJSON(LS.config, c); toast('Settings saved'); refreshScores();
+}
+
+// ---- phone sync: the PIN never leaves this page. It derives (PBKDF2) an AES-GCM key that seals
+// the settings JSON in the browser; the worker stores only that ciphertext, filed under a separate
+// SHA-256 id, so neither the worker nor its KV ever sees the PIN or the plaintext.
+let syncMsg = '';
+function setSync(t){ syncMsg = t; const el = $('#sSyncMsg'); if(el) el.textContent = t; }
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function pinKeys(pin){
+  const te = new TextEncoder();
+  const idBuf = await crypto.subtle.digest('SHA-256', te.encode('startline-cfg-v1|id|'+pin));
+  const id = [...new Uint8Array(idBuf)].map(b => b.toString(16).padStart(2,'0')).join('');
+  const mat = await crypto.subtle.importKey('raw', te.encode(pin), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:te.encode('startline-cfg-v1'), iterations:150000, hash:'SHA-256'},
+                                            mat, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+  return {id, key};
+}
+function syncPre(){
+  const pin = ($('#sPin').value||'').trim();
+  if(pin.length<4){ setSync('Use a PIN of at least 4 characters.'); return null; }
+  if(!workerBase()){ setSync('Add the worker URL first — the blob lives on your worker.'); return null; }
+  return pin;
+}
+async function syncUp(){
+  const pin = syncPre(); if(!pin) return;
+  setSync('Encrypting and saving…');
+  try{
+    const {id, key} = await pinKeys(pin);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, new TextEncoder().encode(JSON.stringify(state.config)));
+    const r = await fetch(`${workerBase()}/cfg/${id}`, {method:'PUT', body: b64(iv)+'.'+b64(ct)});
+    if(!r.ok) throw new Error(await r.text());
+    try{ localStorage.setItem(LS.pin, pin); }catch(e){}
+    setSync('Saved. On the phone: same worker URL, same PIN, then “Load from worker”.');
+  }catch(e){ setSync('Save failed: '+e.message); }
+}
+async function syncDown(){
+  const pin = syncPre(); if(!pin) return;
+  setSync('Loading…');
+  try{
+    const {id, key} = await pinKeys(pin);
+    const r = await fetch(`${workerBase()}/cfg/${id}`);
+    if(!r.ok) throw new Error(await r.text());
+    const [ivs, cts] = (await r.text()).split('.');
+    const buf = await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64(ivs)}, key, unb64(cts)).catch(() => { throw new Error('could not decrypt — wrong PIN?'); });
+    const cfg = JSON.parse(new TextDecoder().decode(buf));
+    if(!Array.isArray(cfg.leagues)) throw new Error('the saved blob is not a settings object');
+    state.config = {...cfg, worker: cfg.worker || state.config.worker};
+    saveJSON(LS.config, state.config);
+    try{ localStorage.setItem(LS.pin, pin); }catch(e){}
+    setSync('Settings loaded.'); toast('Settings loaded from the worker');
+    render(); refreshScores();
+  }catch(e){ setSync('Load failed: '+e.message); }
+}
+
+// ============================================================ event wiring
+function bind(){
+  document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copyLineup(b.dataset.copy));
+  document.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
+    const lg = league(b.dataset.lgid); if(!lg) return;
+    lg.myTeamId = Number(b.dataset.pick); saveJSON(LS.config, state.config); refreshScores();
+  });
+  document.querySelectorAll('input[data-cbs]').forEach(i => i.oninput = () => {
+    const w = state.week || state.autoWeek || 1;
+    state.cbs[w] = {...(state.cbs[w]||{}), [i.dataset.cbs]: i.value===''?null:Number(i.value)};
+    saveJSON(LS.cbs, state.cbs);
+    const card = state.cards.find(c => c.kind==='cbs'); if(card) card.scores = state.cbs[w];
+    const el = $('#cbsRec'); if(el) el.textContent = cbsRecord();
+  });
+  if(state.tab==='settings'){
+    $('#sSave').onclick = saveSettingsForm;
+    $('#sApplyJSON').onclick = () => { try{ const c = JSON.parse($('#sJSON').value); if(!Array.isArray(c.leagues)) throw new Error('leagues must be an array'); state.config = c; saveJSON(LS.config, c); toast('Settings saved from JSON'); refreshScores(); }catch(e){ $('#sMsg').textContent = 'JSON problem: '+e.message; } };
+    $('#sExport').onclick = () => { const a=document.createElement('a'); a.href='data:application/json,'+encodeURIComponent(JSON.stringify(state.config,null,2)); a.download='startline-config.json'; a.click(); };
+    $('#sImport').onclick = () => { const i=document.createElement('input'); i.type='file'; i.accept='.json'; i.onchange = async () => { try{ const c=JSON.parse(await i.files[0].text()); state.config=c; saveJSON(LS.config,c); toast('Config imported'); refreshScores(); }catch(e){ toast('Import failed: '+e.message); } }; i.click(); };
+    $('#sClearCache').onclick = () => { localStorage.removeItem(LS.cache); state.cache=null; state.credits=null; recompute(); applyProjectedFinals(); render(); };
+    $('#sReset').onclick = () => { if(confirm('Reset every setting and roster to the defaults?')){ localStorage.removeItem(LS.config); state.config=loadConfig(); recompute(); render(); } };
+    $('#sSyncUp').onclick = syncUp; $('#sSyncDown').onclick = syncDown;
+    document.querySelectorAll('[data-clearteam]').forEach(b => b.onclick = () => { const lg = league(b.dataset.clearteam); if(lg){ lg.myTeamId=null; delete state.live[lg.id]; saveJSON(LS.config, state.config); refreshScores(); } });
+  }
+}
+function copyLineup(id){
+  const v = state.views[id]; if(!v) return;
+  const wk = state.week || state.autoWeek;
+  const lines = [`${v.league.name} — ${wk?'Week '+wk:'this week'} (optimal ${fmt(v.optPts)} pts)`];
+  for(const x of v.lineup) lines.push(`${x.label.padEnd(6)} ${x.player ? `${x.player.name} (${x.player.team||'?'}${x.player.tg?' '+oppCell(x.player.tg):''}) ${fmt(x.player.pts)}` : '—'}`);
+  lines.push('Bench: ' + v.bench.map(e => `${e.name} ${fmt(e.pts)}`).join(', '));
+  navigator.clipboard.writeText(lines.join('\n')).then(() => toast('Lineup copied'), () => toast('Clipboard blocked by the browser'));
+}
+
+// ============================================================ boot
+(function init(){
+  state.config = loadConfig();
+  state.cache = loadJSON(LS.cache); state.credits = state.cache?.credits || null;
+  state.players = loadJSON(LS.players); state.live = loadJSON(LS.live) || {};
+  state.nfl = loadJSON(LS.nfl) || {}; state.cbs = loadJSON(LS.cbs) || {};
+  state.box = loadJSON(LS.box) || {};
+  state.sproj = loadJSON(LS.sproj);
+  state.tab = localStorage.getItem(LS.tab);
+  const snap = loadJSON(LS.snap);
+  if(snap){ state.cards = snap.cards||[]; state.at = snap.at; state.autoWeek = snap.autoWeek; state.season = snap.season; state.sbIdx = snap.sbIdx||{}; }
+  $('#btnPull').onclick = pullLines;
+  $('#btnScores').onclick = () => refreshScores();
+  $('#prev').onclick = () => { state.week = Math.max(1, (state.week||state.autoWeek||1)-1); refreshScores(); };
+  $('#next').onclick = () => { state.week = Math.min(18, (state.week||state.autoWeek||1)+1); if(state.week===state.autoWeek) state.week=null; refreshScores(); };
+  $('#wk').onclick = () => { state.week = null; refreshScores(); };
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState==='visible' && state.at && Date.now()-state.at > 45e3) refreshScores(); });
+  recompute(); applyProjectedFinals(); render();
+  refreshScores();
+})();
+</script>
+</body>
+</html>

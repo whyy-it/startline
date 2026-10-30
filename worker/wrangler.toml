@@ -1,0 +1,7 @@
+name = "startline-proxy"
+main = "worker.js"
+compatibility_date = "2026-09-10"
+
+[[kv_namespaces]]
+binding = "CFG"
+id = "d16dd09554a845e2997626cb82a50e62"
