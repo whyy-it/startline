@@ -170,6 +170,9 @@ details[open] summary::before{content:'▾'}
 .games{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
 .game{border:1px solid var(--rule);border-radius:8px;padding:6px 10px;background:var(--bg2);font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.5}
 .game b{font-family:'Hanken Grotesk',sans-serif;font-weight:600}
+.gplayers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:5px;padding-top:5px;border-top:1px solid var(--rule)}
+.gcol-h{font-family:'Hanken Grotesk',sans-serif;font-size:10px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);margin-bottom:1px}
+.gcol-n{white-space:normal;overflow-wrap:anywhere}
 .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
 .filters label{display:flex;align-items:center;gap:6px;color:var(--muted)}
 .empty{border:1px dashed var(--rule2);border-radius:10px;padding:22px;color:var(--muted);max-width:70ch;margin-top:12px}
@@ -1476,9 +1479,9 @@ function renderWeek(){
   if(!state.cards.length) return `<div class="cards"><article class="card"><p class="note">Nothing loaded yet. Tap <b>Refresh scores</b>. Sleeper works as is; the ESPN card needs the worker URL and league ID in Settings.</p></article></div>`;
   let strip = '';
   if(state.cache){
-    // my starters and my opponents' starters by team, deduped across leagues — a started
-    // game's tile shows everyone with a stake in it (mine wins if a player is somehow both)
-    const mine = {}, opps = {}, seenMine = new Set();
+    // my starters and my opponents' starters by team — deduped WITHIN each column only, so a
+    // player who's mine in one league and my opponent's in another shows in both, not just one
+    const mine = {}, opps = {}, seenMine = new Set(), seenOpp = new Set();
     const cardAcc = c => ACCENT[c.kind==='cbs' ? 'cbs' : (league(c.id)?.platform||'').toLowerCase()] || 'inherit';
     for(const c of state.cards){
       if(c.kind!=='league' && c.kind!=='cbs') continue;
@@ -1494,7 +1497,7 @@ function renderWeek(){
       const acc = cardAcc(c);
       for(const s of (c.opp && c.opp.starters)||[]){
         if(!s.team || !s.name) continue;
-        const k = normName(s.name)+'|'+s.team; if(seenMine.has(k)) continue; seenMine.add(k);
+        const k = normName(s.name)+'|'+s.team; if(seenOpp.has(k)) continue; seenOpp.add(k);
         (opps[s.team] ||= []).push({n: s.name.split(' ').pop(), a: acc});
       }
     }
@@ -1502,21 +1505,23 @@ function renderWeek(){
     strip = `<div class="games">` + games.map(g => {
       const d = new Date(g.commence);
       const st = state.sbIdx[g.home] || state.sbIdx[g.away]; const sg = st && st.game;
-      // pregame: kickoff / market / implieds — started: clock / live score / my starters in it
+      // pregame: kickoff / market / implieds, PLUS who's slated to play below — started:
+      // clock / live score, same players block (who's slated updates live as lineups change)
       let l1 = d.toLocaleString('en-US',{weekday:'short',hour:'numeric'});
       let l2 = `${g.spreadHome!=null?(g.home+' '+(g.spreadHome>0?'+':'')+g.spreadHome):'—'} , o/u ${fmt(g.total,1)}`;
       let l3 = `${g.away} ${fmt(g.implied[g.away],1)} , ${g.home} ${fmt(g.implied[g.home],1)}`;
       if(sg && st.state!=='pre'){
         const h = sg.teams.find(t=>t.abbr===g.home), a = sg.teams.find(t=>t.abbr===g.away);
         const score = h && a ? `${a.abbr} ${a.score} – ${h.abbr} ${h.score}` : '';
-        const my = [...(mine[g.away]||[]), ...(mine[g.home]||[])];
-        const op = [...(opps[g.away]||[]), ...(opps[g.home]||[])];
-        const seg = (label, arr) => `${label} ${arr.slice(0,3).map(x => `<span style="color:${x.a}">${esc(x.n)}</span>`).join(', ')}${arr.length>3 ? ' +'+(arr.length-3) : ''}`;
         l1 = st.state==='in' ? `<span class="warn">${esc(sg.detail||'live')}</span>` : 'Final';
         l2 = `<b>${esc(score)}</b>`;
-        l3 = my.length || op.length ? [my.length?seg('yours:',my):'', op.length?seg('opp:',op):''].filter(Boolean).join(' · ') : '—';
+        l3 = ''; // market lines drop once the game's live — score replaces them
       }
-      return `<div class="game"><b>${g.away} @ ${g.home}</b> ${l1}${g.stale?' <span class="tag">earlier pull</span>':''}<br>${l2}<br>${l3}</div>`;
+      const my = [...(mine[g.away]||[]), ...(mine[g.home]||[])];
+      const op = [...(opps[g.away]||[]), ...(opps[g.home]||[])];
+      const col = (label, arr) => arr.length ? `<div class="gcol"><div class="gcol-h">${label}</div>${arr.map(x => `<div class="gcol-n" style="color:${x.a}">${esc(x.n)}</div>`).join('')}</div>` : '';
+      const players = (my.length || op.length) ? `<div class="gplayers">${col('My players',my)}${col('Opponent',op)}</div>` : '';
+      return `<div class="game"><b>${g.away} @ ${g.home}</b> ${l1}${g.stale?' <span class="tag">earlier pull</span>':''}<br>${l2}${l3?`<br>${l3}`:''}${players}</div>`;
     }).join('') + `</div>`;
   }
   return `<div class="cards">${state.cards.map(renderCard).join('')}</div>` + strip
