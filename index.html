@@ -1508,23 +1508,21 @@ function renderWeek(){
     strip = `<div class="games">` + games.map(g => {
       const d = new Date(g.commence);
       const st = state.sbIdx[g.home] || state.sbIdx[g.away]; const sg = st && st.game;
-      // pregame: kickoff / market / implieds, PLUS who's slated to play below — started:
-      // clock / live score, same players block (who's slated updates live as lineups change)
+      // pregame: just kickoff time + who's slated to play — started: clock / live score,
+      // same players block (who's slated updates live as lineups change). No market lines.
       let l1 = d.toLocaleString('en-US',{weekday:'short',hour:'numeric'});
-      let l2 = `${g.spreadHome!=null?(g.home+' '+(g.spreadHome>0?'+':'')+g.spreadHome):'—'} , o/u ${fmt(g.total,1)}`;
-      let l3 = `${g.away} ${fmt(g.implied[g.away],1)} , ${g.home} ${fmt(g.implied[g.home],1)}`;
+      let l2 = '';
       if(sg && st.state!=='pre'){
         const h = sg.teams.find(t=>t.abbr===g.home), a = sg.teams.find(t=>t.abbr===g.away);
         const score = h && a ? `${a.abbr} ${a.score} – ${h.abbr} ${h.score}` : '';
         l1 = st.state==='in' ? `<span class="warn">${esc(sg.detail||'live')}</span>` : 'Final';
         l2 = `<b>${esc(score)}</b>`;
-        l3 = ''; // market lines drop once the game's live — score replaces them
       }
       const my = [...(mine[g.away]||[]), ...(mine[g.home]||[])];
       const op = [...(opps[g.away]||[]), ...(opps[g.home]||[])];
       const col = (label, arr) => arr.length ? `<div class="gcol"><div class="gcol-h">${label}</div>${arr.map(x => `<div class="gcol-n" style="color:${x.a}">${esc(x.n)}</div>`).join('')}</div>` : '';
       const players = (my.length || op.length) ? `<div class="gplayers">${col('My players',my)}${col('Opponent',op)}</div>` : '';
-      return `<div class="game"><b>${g.away} @ ${g.home}</b> ${l1}${g.stale?' <span class="tag">earlier pull</span>':''}<br>${l2}${l3?`<br>${l3}`:''}${players}</div>`;
+      return `<div class="game"><b>${g.away} @ ${g.home}</b> ${l1}${g.stale?' <span class="tag">earlier pull</span>':''}${l2?`<br>${l2}`:''}${players}</div>`;
     }).join('') + `</div>`;
   }
   return `<div class="cards">${state.cards.map(renderCard).join('')}</div>` + strip
