@@ -1483,13 +1483,16 @@ function renderWeek(){
     // player who's mine in one league and my opponent's in another shows in both, not just one
     const mine = {}, opps = {}, seenMine = new Set(), seenOpp = new Set();
     const cardAcc = c => ACCENT[c.kind==='cbs' ? 'cbs' : (league(c.id)?.platform||'').toLowerCase()] || 'inherit';
+    // last name for the tile — skip trailing generational suffixes (Jr./Sr./II/III/IV/V)
+    // so "Aaron Jones Sr." shows "Jones", not "Sr."
+    const lastName = name => { const parts = name.split(' '); while(parts.length>1 && /^(Jr\.?|Sr\.?|II|III|IV|V)$/i.test(parts[parts.length-1])) parts.pop(); return parts.pop(); };
     for(const c of state.cards){
       if(c.kind!=='league' && c.kind!=='cbs') continue;
       const acc = cardAcc(c);
       for(const s of (c.me && c.me.starters)||[]){
         if(!s.team || !s.name) continue;
         const k = normName(s.name)+'|'+s.team; if(seenMine.has(k)) continue; seenMine.add(k);
-        (mine[s.team] ||= []).push({n: s.name.split(' ').pop(), a: acc});
+        (mine[s.team] ||= []).push({n: lastName(s.name), a: acc});
       }
     }
     for(const c of state.cards){
@@ -1498,7 +1501,7 @@ function renderWeek(){
       for(const s of (c.opp && c.opp.starters)||[]){
         if(!s.team || !s.name) continue;
         const k = normName(s.name)+'|'+s.team; if(seenOpp.has(k)) continue; seenOpp.add(k);
-        (opps[s.team] ||= []).push({n: s.name.split(' ').pop(), a: acc});
+        (opps[s.team] ||= []).push({n: lastName(s.name), a: acc});
       }
     }
     const games = Object.values(state.cache.games).sort((x,y) => Date.parse(x.commence)-Date.parse(y.commence));
